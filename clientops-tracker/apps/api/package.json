@@ -17,11 +17,11 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "db:generate": "drizzle-kit generate",
+    "db:generate": "node ../../scripts/drizzle-tooling-policy.mjs generate && drizzle-kit generate",
     "db:migrate": "tsx src/db/migrate.ts",
     "db:seed": "tsx src/db/seed.ts",
     "db:fingerprint": "tsx src/db/fingerprint.ts",
-    "db:studio": "drizzle-kit studio",
+    "db:studio": "node ../../scripts/drizzle-tooling-policy.mjs studio && drizzle-kit studio",
     "auth:bootstrap": "tsx src/db/bootstrap.ts"
   },
   "dependencies": {

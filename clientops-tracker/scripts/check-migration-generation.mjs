@@ -4,7 +4,9 @@ import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
+import { assertKitAllowed } from './drizzle-tooling-policy.mjs';
 
+assertKitAllowed('generate');
 const api = resolve('apps/api');
 const require = createRequire(join(api, 'package.json'));
 const kit = join(dirname(require.resolve('drizzle-kit')), 'bin.cjs');
