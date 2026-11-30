@@ -1,7 +1,9 @@
 # Private Staging and Release Handoff
 
-Account handoff updated 2026-11-20. **No customer installation or real-host acceptance is evidenced.**
-Published release `dfd50aebb52825c9bece80c550a3cc16f9a31fa4` includes #22's workflow and notification changes. Its [two digests and isolated release rehearsal](RELEASE_INTEGRATION.md#integration-checkpoint-20-november-2026) are not verification of the later branding, onboarding guidance or Meridian candidates, nor acceptance of real hosting services. Do not substitute the earlier `cfec6e71` images after migrating.
+Account handoff updated 2026-11-30. **No customer installation or real-host acceptance is evidenced.**
+Use [released main, both digests and integration order](RELEASE_INTEGRATION.md#30-november-2026-released-and-next-in-line). #36 is verified in an isolated stack; #37 and full-portal Meridian are not released. Do not substitute the earlier JWT-era or pre-0007 images after migrating.
+
+**Outstanding private inputs:** The worksheet already has a personal test recipient. Do not ask for it again. Still required: DO SSH public-key fingerprint, operator ingress CIDR and all-in budget; domain, registration/renewal quote, zone and DNS-01 credential reference; private Spaces bucket/endpoint, limited key and independent restic key escrow; verified SMTP sender, sending key and working support alias; both heartbeat references and verified alert integration. Operator must also confirm recovery ownership, RTO/RPO and log retention, and generate independent host secrets. A personal API token is optional when using the DO console. Stripe sandbox and seller/tax/cancellation facts gate taking payment, **not** staging. See the private worksheet command and provider links below; never enter credentials in Git or chat.
 
 Use this numbered checklist with the existing [operator controls](OPERATOR_CONTROLS.md).
 Do not use the production GitHub deployment workflow for staging. Keep the public
@@ -93,12 +95,7 @@ the intro harness backport are in RELEASE_INTEGRATION. #43's visual evidence sta
 to `46c2c8575a193e0ca08088f65647552acbcef8e6`, with owner acceptance pending.
 Provisioning is conditional on release verification, personal account access and the all-in budget.
 
-Cloudflare's Git build is not this portal's staging procedure. Its configured
-`npx wrangler preview` fails for missing `previews` configuration before building
-the application. Target/root settings need owner confirmation; adding that block
-alone is not a Compose deployment. Do not run it to bypass these gates or alter
-the working static walkthrough. Keep the failing check visible until the intended
-target and a separately authorized configuration are reviewed.
+Cloudflare's private static build passed for #37 after its branch override was corrected; anonymous HTML, CSS and logo requests redirected to Access. This is not a test of the Docker portal, a custom-domain certificate, real email or an off-host restore. Inspect downstream branch overrides separately and preserve the working public walkthrough.
 
 For alert #3, inspect the deployed, resolved Compose configuration privately:
 API must have `NODE_ENV=production`, trusted HTTPS origins, `TRUST_PROXY=1`, and
