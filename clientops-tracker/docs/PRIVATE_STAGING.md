@@ -1,5 +1,13 @@
 # Private Staging and Release Handoff
 
+## Current funding boundary
+
+No personally funded Droplet, Spaces bucket or writable demo. Leave the free project and SSH key intact.
+Use the numbered procedure below **only for an explicitly scoped customer-owned pilot**, with the customer's billing approval, private credentials, approved recipients and named recovery owner. The earlier personal-host quote and input list below are historical, not instructions to purchase.
+Before acceptance verify trusted HTTPS and renewal, revocable login, cross-organisation denial, real mail and alerts, and a separately restored off-host backup retaining the client decision. Measure elapsed recovery and active labour; an accepted SMTP message or local fixture is not on-host evidence.
+
+## Historical account handoff (before the change in funding)
+
 Account handoff updated 2026-11-30. **No customer installation or real-host acceptance is evidenced.**
 Use [released main, both digests and integration order](RELEASE_INTEGRATION.md#30-november-2026-released-and-next-in-line). #36 is verified in an isolated stack; #37 and full-portal Meridian are not released. Do not substitute the earlier JWT-era or pre-0007 images after migrating.
 

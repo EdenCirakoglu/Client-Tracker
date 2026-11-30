@@ -4,7 +4,7 @@
 
 [Try the public fictional walkthrough](https://proud-credit-1b94.eden-cirakoglu.workers.dev/) |
 [Product Hunt draft pack](clientops-tracker/docs/product-hunt/README.md).
-Branding and the walkthrough are an unreleased review preview, not a public launch.
+The walkthrough is a read-only fictional example, not a hosted customer portal.
 
 [![CI](https://github.com/EdenCirakoglu/Client-Tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/EdenCirakoglu/Client-Tracker/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
@@ -14,15 +14,14 @@ Open-source support and delivery operations platform for small software teams.
 **Current launch work:** [first-customer checklist](clientops-tracker/docs/ROADMAP.md)
 and [baseline/maintenance evidence](clientops-tracker/docs/LAUNCH_BASELINE.md).
 Free MIT software; optional [assisted installation](clientops-tracker/docs/SERVICES.md)
-is initially GBP 750 subject to confirmed tax treatment. Deposit after agreeing a
-scope and slot; balance after installation acceptance. Orders are not open.
+starts with a draft GBP 750 quote for customer-owned hosting. Confirm scope,
+feasibility, terms and tax before payment. There is no checkout on this site.
 
-The first-customer guidance candidate adds **Start here** inside the portal, with
+The released portal includes **Start here**, with
 client-scoped administrator setup and role-specific help. See the
 [user guide](clientops-tracker/docs/FIRST_CUSTOMER_GUIDE.md) and
 [private staging checklist](clientops-tracker/docs/PRIVATE_STAGING.md).
-It depends on the unmerged product/branding candidates; it is not in the published
-`cfec6e71` images. The existing public fictional walkthrough remains separate.
+See the [#37 release verification](https://github.com/EdenCirakoglu/Client-Tracker/pull/37#issuecomment-7278890674).
 
 Manage client projects, support tickets, comments, releases, and advisory rule-based triage through a role-aware Next.js dashboard and an Express REST API backed by PostgreSQL and Drizzle.
 
@@ -30,9 +29,9 @@ Connect requests to agreed outcomes, named delivery owners, target dates, releas
 delivery and explicit client acceptance. Scope approvals refer to a specific revision;
 staff preview progress summaries before publishing them to the client portal.
 
-The current draft adds a decision-first delivery journal and preserves notification
+The delivery journal preserves notification
 destinations through sign-in. See the [revision-specific review and matched captures](clientops-tracker/docs/DELIVERY_JOURNAL.md).
-This is reviewable work, not a published customer release.
+The full-portal Meridian refresh in #43 is a review candidate, not a deployed service.
 
 ## Open Source and Paid Services
 
@@ -40,9 +39,9 @@ The code remains [MIT-licensed](LICENSE): commercial use, modification and redis
 
 Start with **assisted installation**: a scoped private deployment, configuration, branding and onboarding. Payment is for delivery expertise and an agreed service, not exclusive repository access.
 
-[Demo information (booking not open)](clientops-tracker/docs/SERVICES.md#book-a-demo) | [Assisted installation (orders not open)](clientops-tracker/docs/SERVICES.md#one-agency-installation-package)
+[Request an installation quote](mailto:support@clientopsjournal.com?subject=ClientOps%20Tracker%20installation%20quote) | [Installation scope and support](clientops-tracker/docs/SERVICES.md#one-agency-installation-package)
 
-Booking and checkout are **not yet configured**. These links currently explain the proposed services; no purchase or booking can be completed here. Managed hosting comes after real operational acceptance. [Service options and sales setup](clientops-tracker/docs/MONETISATION.md) explain the separate roles of purchases, optional sponsorship and a future GitHub Marketplace integration.
+An enquiry is not a booking or a payment. Hosting and provider accounts belong to the customer; the MIT-licensed software remains available without buying installation.
 
 ![ClientOps Tracker administrator dashboard using fictional demo data](clientops-tracker/docs/assets/screenshots/ui/after/ui-admin-dashboard.png)
 

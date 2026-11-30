@@ -1,6 +1,16 @@
 # Release Integration Decisions
 
-## 30 November 2026: released and next in line
+## Current release and review gate
+
+Released: [#37 main and published-image verification](https://github.com/EdenCirakoglu/Client-Tracker/pull/37#issuecomment-7278890674), main `5a5bda189f362820a03cd4db6c4d7479b07f048c`. Its digest-tested Meridian ticket review is in the offer; the broader #43 portal is not advertised as released.
+
+Recommend approving **only [#43](https://github.com/EdenCirakoglu/Client-Tracker/pull/43/files)** at `79e02f47b11f959329837e87fda586147a2cc5c8` against that main. Eight successful checks, including [application CI](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/46422086080), [CodeQL policy](https://github.com/EdenCirakoglu/Client-Tracker/runs/141859818288) and [protected static build](https://github.com/EdenCirakoglu/Client-Tracker/runs/141927768938); no unresolved current review thread. The developer workflow filter requires own assignment, retains organisation scope and does not expose internal queue details in ordinary client responses. Staff waiting on a proposal see the designated approver, not a prompt to decide. No new migration or worker contract. If either SHA changes, revalidate. Before merge recheck tooling expiry. After a separately approved merge verify main CI, CodeQL, image publication and both new digests without rebuilding. A static preview is not that verification.
+
+Local integration rehearsal only: #44 adds five evidence documents over #43; both backported security tests are byte-identical. #45 then reconciles without a dependency, code or migration conflict. In both steps preserve the dated advisory evidence when resolving the single overlapping documentation file. 23 preflight fixture tests passed on that rehearsal. No remote merge or approval inferred; retarget and test each actual candidate after its parent lands.
+
+<a id="30-november-2026-released-and-next-in-line"></a>
+
+## Historical 30 November 2026: before the #37 merge
 
 Published main is `cde5ed97299b480454ac6e54cb239336de434700` (#36). It includes #22, #34 and #35; neither Meridian ticket review (#37) nor the portal extension (#43) is in these images. [Main CI](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/45437018946), [CodeQL](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/45437019609), [publication](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/45440062867) and the [no-build release rehearsal](https://github.com/EdenCirakoglu/Client-Tracker/pull/36#issuecomment-7138242643) cover this SHA. Both OCI revision labels matched. API digest: `sha256:e892e74b52c495f72f66307741d86151d242a074ee03deebd511ee77751bc6bb`; web: `sha256:4756af3cb81f2ba737635f519594d5ea9cd4d1cdac0ace6f33eb101148e2fbf8`. Nine release checks and eleven login-intro scenarios passed against those images. No reason to rerun them against unchanged binaries.
 

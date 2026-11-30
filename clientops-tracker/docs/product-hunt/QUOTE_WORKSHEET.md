@@ -1,6 +1,8 @@
 # Private Quote Worksheet Template
 
-## Current costing: 20 November 2026
+## Customer-hosted costing: 30 November 2026
+
+GBP 750 is a starting quote, not a market-tested price. No personally funded host or bucket is required for discovery. The buyer approves and pays the providers directly. Only the local 28-second install and 77.73-second test timings below were measured; neither is billable installation effort. Measure active setup, recovery, handover and actual support on an agreed pilot, then revisit the fee before taking payment.
 
 Initial total GBP 750 subject to verified tax treatment. Collect two GBP 375 payments, not a subscription. At GBP 30/hour, the planning range of 15-21 hours (including two support hours) costs GBP 450-630. As an illustration only, for a UK Stripe account with two standard domestic UK cards at [1.5% + 20p](https://stripe.com/gb/pricing), allow about GBP 11.66 total fees after per-charge rounding. That leaves about GBP 108-288 before tax and other direct costs. Do not infer a UK seller, a VAT exemption, or a particular card mix. If GBP 750 includes sales tax, subtract that liability before judging the margin. Customer infrastructure is separate; allocate the operator's staging and acquisition costs separately. Break-even total hours = (750 minus applicable tax, actual fees and allocated costs) / 30. Record actual hands-on work, elapsed time, restore time and two support hours once. If uneconomic, change scope or fee before accepting payment.
 

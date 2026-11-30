@@ -2,14 +2,17 @@
 
 Open-source support and delivery operations for small software teams, with a scoped assisted-installation service for teams that need help getting started.
 
-**Availability:** booking and external checkout are not configured. This page describes the intended offer; it does not accept orders or promise a live hosted service.
+**Enquiries only:** [Request an installation quote](mailto:support@clientopsjournal.com?subject=ClientOps%20Tracker%20installation%20quote).
+Send your agency name, workflow, existing hosting and timing; no passwords or customer data.
+The [fictional walkthrough](https://proud-credit-1b94.eden-cirakoglu.workers.dev/) needs no login.
+There is no live checkout or managed portal subscription.
 
 Review materials: [first-customer interview, five-minute demo, usability task and
 pricing worksheet](FIRST_CUSTOMER_PILOT.md). The initial fee is conditional on seller tax treatment and a measured installation; no live checkout is available.
 
 ## One-Agency Installation Package
 
-**Initial offer: GBP 750 total, subject to confirmed applicable tax treatment.** Intended buyer: one small software
+**Draft quote: GBP 750, subject to scope, installation feasibility, terms and applicable tax.** Intended buyer: one small software
 agency that wants a private request-to-agreement-to-delivery record for its first
 client project. The customer retains its own hosting, domain and provider accounts.
 ClientOps remains free MIT software; the fee purchases the agreed work below.
@@ -44,9 +47,24 @@ writable demo, customer installation or evidence of commercial demand.
 
 ## Book a Demo
 
+**Static page review:** run `node installation-site/build.mjs` from the workspace package and open
+`installation-site/dist/index.html` in a browser. Both images are archived fictional captures
+also present in [released main](https://github.com/EdenCirakoglu/Client-Tracker/tree/5a5bda189f362820a03cd4db6c4d7479b07f048c/clientops-tracker/docs):
+the original 1440px Meridian review from #37 and the earlier branded changes-requested panel from #34.
+Neither is a screenshot of a customer installation or the unmerged #43 dashboard.
+
+After separate publication approval, use a **separate free static Pages project** and
+[Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) of only the five files in `dist`.
+Associate `www.clientopsjournal.com` in Pages _before_ adding its
+[custom subdomain CNAME](https://developers.cloudflare.com/pages/configuration/custom-domains/) at the current DNS provider;
+inspect any existing www record before replacing it. Preserve authoritative nameservers, MX and sender records.
+Do not bind the domain to either existing Worker or modify Access. Verify trusted HTTPS, both images,
+enquiry link, unchanged walkthrough and anonymous denial at the private preview before announcing the URL.
+The landing page is not yet published there; the domain alone is not evidence of a working site.
+
 The planned walkthrough covers client requests, staff work queues, scoped project access, release-linked delivery, acceptance and progress summaries using fictional data. Discuss the team's workflow and installation requirements before agreeing a service.
 
-**Booking is not open yet.** The maintainer must supply a public product/demo-booking URL. Meanwhile, the [local demo guide](../README.md#local-development) lets developers evaluate the software themselves. Do not post credentials, private customer records or infrastructure access in public issues.
+There is no booking calendar. Use the enquiry address above to discuss a private walkthrough; a request is not a booking. The [local demo guide](../README.md#local-development) is available for self-evaluation.
 
 ## Buy Installation
 
