@@ -27,7 +27,11 @@ Use this numbered checklist with the existing [operator controls](OPERATOR_CONTR
 Do not use the production GitHub deployment workflow for staging. Keep the public
 fictional walkthrough unchanged; never redirect it to a writable demo.
 
-## Connect The Personal Accounts
+## Historical Personal Account Worksheet
+
+The following personal-account setup was for the abandoned owner-funded staging plan.
+Do not register another domain, fund an account, provision a server or configure customer services from this worksheet.
+The purchased quote-page domain is not a customer's installation domain. For a scoped agency installation, start at the [customer input sheet](#consolidated-private-input-sheet).
 
 On the operator's Windows machine, run these commands from `clientops-tracker` in the release-preparation checkout. The first command creates a user/SYSTEM-only folder outside Git and preserves an existing file. The second opens that private file locally. Store passwords and keys in a personal password manager; enter item references, account IDs and non-secret settings in the file. Do not upload the file. It is an operator worksheet, not a Compose env file.
 
@@ -56,8 +60,9 @@ Use that same config and context on each command. Keep separate Spaces and DNS c
 
 ## Consolidated Private Input Sheet
 
-Eden is the proposed primary operator, support and recovery owner. Confirm capacity
-and name an alternate or explicitly record the solo-operator availability risk.
+Ask the agency to name its infrastructure and recovery owners. Record any installation
+or support duties it delegates, a revocation date, and an alternate or an agreed
+availability limitation. The installer is not automatically the ongoing operator.
 Enter values in the private files below, **not chat, PRs, checkout or public forms**.
 The [roadmap](ROADMAP.md) is the completion tracker; this is the input contract.
 
@@ -75,6 +80,9 @@ The [roadmap](ROADMAP.md) is the completion tracker; this is the input contract.
 
 ### Provider Cost Check: 16 November 2026
 
+Historical estimates, not a live quote. The agency owns its accounts and approves its
+actual all-in charges before any purchase. The former personal budget is not purchasing authority.
+
 | Component                                                                | Private staging planning default                                              | Future one-agency production planning default                                                          |
 | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | [DigitalOcean Droplet](https://www.digitalocean.com/pricing/droplets)    | USD 24/month, 2 vCPU/4 GiB                                                    | USD 24/month baseline, not a capacity guarantee                                                        |
@@ -87,7 +95,7 @@ These are published component prices, **not all-in quotes or purchases**. Exclud
 tax, domain, provider overage, security-log hosting, operator labour and a separate
 recovery host. An identical always-on recovery VM adds USD 24/month; a temporary
 one is usage billed. Staging kept alongside production is additional, not free.
-Use personal accounts only. Confirm the London-region quote, billing tax and FX, existing project charges, storage/egress, domain and recovery-host overlap. Total recurring infrastructure must stay within GBP 40/month equivalent; ordinary domain registration AND renewal must stay within GBP 20/year including known taxes. Do not provision with an unknown all-in total.
+For a customer pilot, confirm the customer's own region, tax, FX, existing charges, storage/egress, domain and recovery-host overlap. Obtain written approval of their total; do not use the operator's account or historical personal budget.
 Power-off does not stop VM charges; retained storage/backups can remain billable.
 
 **SMTP feasibility:** DigitalOcean documents blocking ports 25/465/587 on Droplets.
@@ -104,14 +112,14 @@ timeout 10 openssl s_client -connect smtp.resend.com:2465 -servername smtp.resen
 
 ## Current Entry Gates
 
-Use the [exact PR stack and check results](RELEASE_INTEGRATION.md) before this
-checklist. The 20 November [#22 policy analysis](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/44792492013) supersedes its earlier failing policy.
-The owner-led AI-assisted review classified alerts #1 and #3 under the documented ingress conditions, not as an independent audit.
-The updated #22 audit fixes the minimatch chain; only the restricted Drizzle Kit exception expires 2 December 2026. Recheck audits on every reconciled head.
-#37's conflict has been reconciled on its review branch; fresh check results and
-the intro harness backport are in RELEASE_INTEGRATION. #43's visual evidence stays tied
-to `46c2c8575a193e0ca08088f65647552acbcef8e6`, with owner acceptance pending.
-Provisioning is conditional on release verification, personal account access and the all-in budget.
+Use the [release receipt](RELEASE_INTEGRATION.md) and the agency input sheet above.
+The recorded CSRF and cookie decisions stand under their documented ingress conditions;
+verify those conditions on the intended host. Do not reopen the decisions or treat
+them as an independent audit. The legacy Kit cutoff is **2026-12-02 00:00 UTC**
+on installations that contain the affected loader. Apply committed SQL from
+the verified image, not Studio or schema generation on a customer database.
+Provisioning is conditional on release verification, customer authority, an
+approved all-in budget, private ingress and a named recovery owner.
 
 Cloudflare's private static build passed for #37 after its branch override was corrected; anonymous HTML, CSS and logo requests redirected to Access. This is not a test of the Docker portal, a custom-domain certificate, real email or an off-host restore. Inspect downstream branch overrides separately and preserve the working public walkthrough.
 
@@ -127,13 +135,12 @@ and historical fixture TLS are not real-service or independent security approval
 
 ## One Operator Checklist
 
-1. **Verify the candidate and inputs before purchase.** Integrate sequentially under the owner's conditional authorization
-   (#22 -> #34 -> #35 -> #36 -> #37 -> #43 -> #44 -> #45).
-   Source review need not wait for buying a host; actual host controls remain a
-   separate acceptance gate. Successful main push CI automatically publishes
-   API/web images. After **each** approved merge, record main SHA, main CI, both
-   publishing jobs, OCI labels, digests and a digest-pinned no-build rehearsal.
-   Rebase/merge-parent, retarget and revalidate the next PR only after its parent lands.
+1. **Select the verified release and agree the scope.** Use the release receipt in the
+   [packet](#customer-owned-installation-packet), not a PR number or mutable image tag.
+   Confirm the agency's region, budget, named operator, access window and recovery
+   targets before purchase. A newer main requires its own main CI, security results,
+   both publishing jobs, matching OCI labels and a no-rebuild digest rehearsal.
+   Do not substitute an unmerged candidate. Test real host controls separately.
 
 2. **Choose a dedicated host and budget.** Planning baseline: Ubuntu 24.04 LTS,
    x86_64, 2 vCPU / 4 GiB RAM / 80 GiB disk, London if available and appropriate for the

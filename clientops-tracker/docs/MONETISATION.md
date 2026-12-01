@@ -2,6 +2,8 @@
 
 ClientOps Tracker is an open-source support and delivery operations platform for small software teams. Start by selling a useful service, not access to a public repository. These offers are hypotheses to validate with customers, not claims of proven demand.
 
+Public enquiry route, verified 1 December 2026: [www.clientopsjournal.com](https://www.clientopsjournal.com/) serves the static quote page reviewed at `7865a01a49f59178ee91996e0183005cf4781155`. HTTP and HTTPS at the apex redirected once to the HTTPS www page. In signed-out Chrome at 1440px and 390px the assets loaded and the fictional walkthrough and quote email link were keyboard-reachable. No enquiry was sent during that check. This is neither a hosted portal nor live checkout.
+
 ## Keep MIT Unchanged
 
 The root and workspace `LICENSE` files retain the standard MIT text and attribution to Eden Cirakoglu. The workspace, API and web package metadata declare `MIT`; `private: true` still prevents accidental npm publication, not commercial use.

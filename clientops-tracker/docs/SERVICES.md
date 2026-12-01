@@ -2,7 +2,7 @@
 
 Open-source support and delivery operations for small software teams, with a scoped assisted-installation service for teams that need help getting started.
 
-**Enquiries only:** [Request an installation quote](mailto:support@clientopsjournal.com?subject=ClientOps%20Tracker%20installation%20quote).
+**Enquiries only:** [Public quote page](https://www.clientopsjournal.com/) or [request an installation quote by email](mailto:support@clientopsjournal.com?subject=ClientOps%20Tracker%20installation%20quote). The public page is not the working portal.
 Send your agency name, workflow, existing hosting and timing; no passwords or customer data.
 The [fictional walkthrough](https://proud-credit-1b94.eden-cirakoglu.workers.dev/) needs no login.
 There is no live checkout or managed portal subscription.
