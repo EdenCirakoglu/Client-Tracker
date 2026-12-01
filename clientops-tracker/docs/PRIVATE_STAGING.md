@@ -1,5 +1,15 @@
 # Private Staging and Release Handoff
 
+## Customer-owned installation packet
+
+Use this handoff for scoping, not as authorization to buy, deploy or take a deposit. The first offer is one installation and handover on an agency's own accounts. The operator and customer must agree a private host, access window, named recovery owner, RTO/RPO, sender and test recipients, backup destination and independent key escrow before scheduling. Keep the worksheet, keys, inbox and rendered Compose configuration outside Git and this packet.
+
+1. Review the [scope, exclusions and support](SERVICES.md) and [operator controls](OPERATOR_CONTROLS.md). Record cost approval and who owns hosting, ongoing operations and revocation.
+2. Use the [release receipt](RELEASE_INTEGRATION.md#released-meridian-portal-1-december-2026) to identify both verified images for main `1a18a5a2748787f8a60ba5f81492f399ebd15359`. Pull by digest; inspect `org.opencontainers.image.revision` on **both**. Never use a static demo, candidate image or mutable tag as proof of installation. No customer-host verification has taken place.
+3. For deployment, use a clean checkout of the separately approved release and its documented runner, not a loose copy of scripts from this review packet. In particular, the additional staging preflight in #45 is **not** in the #43 release; do not copy it into a checkout whose cleanliness the deploy runner verifies. If #44/#45 merge, verify the new main CI, both publications, OCI labels and digest-only fixture again before changing this selection.
+4. Use an isolated host/project and private ingress; no public DB/API ports or demo access. Confirm trusted HTTPS and renewal, restricted roles, actual invitation/decision receipt, denied cross-organisation access and an operator-observed alert. Restore an encrypted off-host backup into a different instance and verify the same recorded decision and relationships. Record timing and the customer/operator sign-off. A rollback needs compatible writers and schema, or a tested restore/repair-forward path.
+5. Handover includes revocation instructions, the recovery owner and the agreed support window. Neither DNS for the public quote page nor availability of checkout is an installation test.
+
 ## Current funding boundary
 
 No personally funded Droplet, Spaces bucket or writable demo. Leave the free project and SSH key intact.

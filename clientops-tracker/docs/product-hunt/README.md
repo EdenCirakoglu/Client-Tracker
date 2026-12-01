@@ -7,7 +7,11 @@ The preview depends on PR #22 and this branding PR. Advertise the merged version
 only after independent security review, main CI, exact-image verification and
 the relevant public visitor-path acceptance.
 
-## Contents
+## Release boundary: 1 December 2026
+
+The Meridian portal has now been [verified in released images](../RELEASE_INTEGRATION.md#released-meridian-portal-1-december-2026). The gallery below still belongs to the historical preview; it is not relabelled as capture from the released images. The quote page is public; the full portal and customer installation are not. Product Hunt remains a draft.
+
+## Historical contents
 
 November 16 release boundary: the Meridian interface at PR #43
 `46c2c8575a193e0ca08088f65647552acbcef8e6` is **candidate-only**, not in published

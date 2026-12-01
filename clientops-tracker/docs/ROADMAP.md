@@ -2,7 +2,14 @@
 
 ## Current First-Customer Launch Checklist
 
-30 November 2026. Only this table is the active checklist. Historical results below remain attributed to their original revisions.
+| Task                    | Current evidence and next action                                                                                                                                                                                                                                |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Publish Meridian        | Completed for [main 1a18a5a](RELEASE_INTEGRATION.md#released-meridian-portal-1-december-2026): main CI, both registry images and isolated runtime/browser verification.                                                                                         |
+| Security and operations | Review #44 against main, then #45 against approved #44. Preserve backported tests. Review #47 separately. No tooling exception renewal; see [current findings](DEPENDENCY_REMEDIATION.md#release-recheck-1-december-2026).                                      |
+| Customer-owned pilot    | Not performed. Customer and operator must agree scope, host ownership and recovery owner; verify trusted HTTPS/renewal, real mail and alerts, tenant isolation, off-host restore and decision persistence before handover. No personally funded infrastructure. |
+| Enquiries               | Static quote page is separate from the private portal. No checkout, booking or paid installation is evidenced by a local test. DNS is not a release gate.                                                                                                       |
+
+## Historical Checklist: 30 November 2026
 
 | Milestone                | Status                                              | Evidence                                                                                                                                                                                                                   | Next action and owner                                                                                                                    |
 | ------------------------ | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |

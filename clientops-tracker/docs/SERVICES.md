@@ -7,6 +7,8 @@ Send your agency name, workflow, existing hosting and timing; no passwords or cu
 The [fictional walkthrough](https://proud-credit-1b94.eden-cirakoglu.workers.dev/) needs no login.
 There is no live checkout or managed portal subscription.
 
+Before an installation slot is agreed, review the [customer-owned installation packet](PRIVATE_STAGING.md#customer-owned-installation-packet) with the agency. Published-image verification is evidence for a release, not acceptance on the customer's host. Infrastructure, mailbox access and encryption keys remain under customer control.
+
 Review materials: [first-customer interview, five-minute demo, usability task and
 pricing worksheet](FIRST_CUSTOMER_PILOT.md). The initial fee is conditional on seller tax treatment and a measured installation; no live checkout is available.
 
@@ -47,20 +49,7 @@ writable demo, customer installation or evidence of commercial demand.
 
 ## Book a Demo
 
-**Static page review:** run `node installation-site/build.mjs` from the workspace package and open
-`installation-site/dist/index.html` in a browser. Both images are archived fictional captures
-also present in [released main](https://github.com/EdenCirakoglu/Client-Tracker/tree/5a5bda189f362820a03cd4db6c4d7479b07f048c/clientops-tracker/docs):
-the original 1440px Meridian review from #37 and the earlier branded changes-requested panel from #34.
-Neither is a screenshot of a customer installation or the unmerged #43 dashboard.
-
-After separate publication approval, use a **separate free static Pages project** and
-[Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) of only the five files in `dist`.
-Associate `www.clientopsjournal.com` in Pages _before_ adding its
-[custom subdomain CNAME](https://developers.cloudflare.com/pages/configuration/custom-domains/) at the current DNS provider;
-inspect any existing www record before replacing it. Preserve authoritative nameservers, MX and sender records.
-Do not bind the domain to either existing Worker or modify Access. Verify trusted HTTPS, both images,
-enquiry link, unchanged walkthrough and anonymous denial at the private preview before announcing the URL.
-The landing page is not yet published there; the domain alone is not evidence of a working site.
+The [static quote page](https://clientops-journal-quote.pages.dev/) was published separately from reviewed source `7865a01a49f59178ee91996e0183005cf4781155`. Its fictional #37 review and #34 changes-requested captures are not customer screenshots. The custom domain, the private portal and the public walkthrough are separate services. The working quote-page URL does not depend on the customer-owned handoff, and a DNS change is not required to review this release.
 
 The planned walkthrough covers client requests, staff work queues, scoped project access, release-linked delivery, acceptance and progress summaries using fictional data. Discuss the team's workflow and installation requirements before agreeing a service.
 

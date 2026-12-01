@@ -1,6 +1,23 @@
 # Release Integration Decisions
 
-## Current release and review gate
+## Released Meridian portal: 1 December 2026
+
+[PR #43](https://github.com/EdenCirakoglu/Client-Tracker/pull/43) was already merged when checked. Main `1a18a5a2748787f8a60ba5f81492f399ebd15359` has the approved parents `5a5bda1` and `79e02f4`; the merged and approved trees are identical. No additional migration or worker transition. [Main CI](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/46666745982) and both [main CodeQL analyses](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/46666739633) passed. The [PR policy](https://github.com/EdenCirakoglu/Client-Tracker/runs/141859818288) passed; no separate main policy check was returned. This is not an alert-free assessment: main code-scanning alert #4 remains open.
+
+| Published package                                                                                            | Immutable digest                                                          |
+| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| [API publication](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/46670294262/job/142723361422) | `sha256:4e012381fb0ba01063398c4f7ef958176558e6ff4aca6fdf640ed27471419fcc` |
+| [Web publication](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/46670294262/job/142723359662) | `sha256:7419191d6c965dd7a03c8316cb00562904a7e3fb0c3dff2041c841286ce71bb8` |
+
+Both images were pulled by digest, not rebuilt. Both OCI revision labels matched main. Nine fixture checks passed: populated migration, readiness, production login cookies, CSRF/comment/privacy/organisation boundaries, exact-revision agreement and delivery decision with captured mail, database outage and recovery, fresh login with the decision intact, full container recreation and copied-cookie rejection after logout. Verification JSON SHA-256: `10b805c264108c4de62ed8c540bf5031fb3b79064124134316b8ebc194ec421b`.
+
+Six more scenarios in `e2e/meridian-portal.spec.ts` and `e2e/meridian-review.spec.ts` passed against those same images (0 skipped, unexpected or flaky). Real Chrome; clean main checkout; disposable HTTPS at port 8513; isolated Mailpit on loopback 18143. Browser JSON SHA-256: `9edb6ae179f076624eb0335d66822bda64ee7b424d334af7ef67690451c3ef68`. Neither local TLS nor captured mail constitutes customer-host acceptance.
+
+To reproduce, use a fresh checkout of the release, the existing nine-check `scripts/verify-registry-release.mjs` from the operator candidate (file SHA-256 `471ec754951306fae735bed0ff2ff30f8fbdf63dcfa5f142ab7904b5ebded0e6`), a new `RELEASE_INSTANCE`, unused loopback port/subnet and `RELEASE_HTTPS_TRANSPORT=container`. From the release's `clientops-tracker/` directory, run `node <path-to-verifier> <full-main-sha> <api-digest> <web-digest>` using the values above. For the browser run, publish only that fixture's Mailpit port 8025 on loopback; set `VERIFY_URL` and `VERIFY_API_URL` to its HTTPS origin, `WORKFLOW_MAIL_URL` to its local mailbox, `E2E_ALLOW_DISPOSABLE_DEMO=true`, and `BROWSER_CHANNEL=chrome`. Run `pnpm exec playwright test e2e/meridian-portal.spec.ts e2e/meridian-review.spec.ts`. Never reuse an existing verification volume or run this against customer data.
+
+<a id="current-release-and-review-gate"></a>
+
+## Historical release and review gate: 30 November 2026
 
 Released: [#37 main and published-image verification](https://github.com/EdenCirakoglu/Client-Tracker/pull/37#issuecomment-7278890674), main `5a5bda189f362820a03cd4db6c4d7479b07f048c`. Its digest-tested Meridian ticket review is in the offer; the broader #43 portal is not advertised as released.
 

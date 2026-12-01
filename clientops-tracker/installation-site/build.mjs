@@ -8,8 +8,6 @@ const files = {
   'index.html': './index.html',
   'service.css': './service.css',
   'journal-v3.png': '../apps/web/public/brand/journal-v3.png',
-  'scope-review.png': '../docs/assets/screenshots/meridian/after-client-light-1440.png',
-  'delivery-feedback.png': '../docs/product-hunt/gallery/03-changes-requested.png',
 };
 mkdirSync(directory, { recursive: true });
 if (

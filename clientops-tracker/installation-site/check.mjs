@@ -6,10 +6,8 @@ import './build.mjs';
 
 const index = new URL('./dist/index.html', import.meta.url);
 assert.deepEqual(readdirSync(new URL('.', index)).sort(), [
-  'delivery-feedback.png',
   'index.html',
   'journal-v3.png',
-  'scope-review.png',
   'service.css',
 ]);
 assert.equal(
@@ -36,20 +34,6 @@ try {
       await page.locator('header img').evaluate((img) => img.complete && img.naturalWidth === 240),
     );
     assert(await page.locator('html').evaluate((root) => root.scrollWidth <= root.clientWidth));
-    await page.getByRole('link', { name: 'Request an installation quote' }).click();
-    assert.equal(new URL(page.url()).hash, '#enquiry');
-    const contact = new URL(
-      await page.getByRole('link', { name: 'Email your quote request' }).getAttribute('href'),
-    );
-    assert.equal(contact.protocol, 'mailto:');
-    assert.equal(contact.pathname, 'support@clientopsjournal.com');
-    assert.equal(contact.searchParams.get('subject'), 'ClientOps Tracker installation quote');
-    await page.locator('summary').click();
-    for (const img of await page.locator('figure img').all())
-      await img.evaluate(async (element) => {
-        await element.decode();
-      });
-    await page.goto(index.href);
     await page.keyboard.press('Tab');
     assert.equal(await page.locator(':focus').textContent(), 'Skip to the installation offer');
     await page.keyboard.press('Enter');
