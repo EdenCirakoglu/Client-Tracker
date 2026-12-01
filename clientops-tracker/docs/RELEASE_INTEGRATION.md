@@ -1,5 +1,9 @@
 # Release Integration Decisions
 
+## Candidate #44: not yet released
+
+Against the released #43 tree, [#44](https://github.com/EdenCirakoglu/Client-Tracker/pull/44/files) includes an API startup logging change, dependency and Docker packaging changes, generation-policy and regression checks, and release documentation. It is no longer a tests-and-docs-only change. The scoped [tooling remediation](DEPENDENCY_REMEDIATION.md) affects development/build tooling; it does not change the database schema or renew the old exception. A passing PR run does not verify published images. The receipt below still belongs to #43.
+
 ## Released Meridian portal: 1 December 2026
 
 [PR #43](https://github.com/EdenCirakoglu/Client-Tracker/pull/43) was already merged when checked. Main `1a18a5a2748787f8a60ba5f81492f399ebd15359` has the approved parents `5a5bda1` and `79e02f4`; the merged and approved trees are identical. No additional migration or worker transition. [Main CI](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/46666745982) and both [main CodeQL analyses](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/46666739633) passed. The [PR policy](https://github.com/EdenCirakoglu/Client-Tracker/runs/141859818288) passed; no separate main policy check was returned. This is not an alert-free assessment: main code-scanning alert #4 remains open.

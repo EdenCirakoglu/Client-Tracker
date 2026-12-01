@@ -10,7 +10,7 @@ overrides:
 
 patchedDependencies:
   drizzle-kit@0.31.11:
-    hash: 4fwje7d5klsfp6rhrndwo3bvgi
+    hash: t7szq2byvj7pihtm7uc6xv7hwu
     path: patches/drizzle-kit@0.31.11.patch
 
 importers:
@@ -134,7 +134,7 @@ importers:
         version: 4.1.8
       drizzle-kit:
         specifier: 0.31.11
-        version: 0.31.11(patch_hash=4fwje7d5klsfp6rhrndwo3bvgi)
+        version: 0.31.11(patch_hash=t7szq2byvj7pihtm7uc6xv7hwu)
       supertest:
         specifier: ^7.0.0
         version: 7.2.2
@@ -3949,7 +3949,7 @@ snapshots:
 
   dotenv@16.6.1: {}
 
-  drizzle-kit@0.31.11(patch_hash=4fwje7d5klsfp6rhrndwo3bvgi):
+  drizzle-kit@0.31.11(patch_hash=t7szq2byvj7pihtm7uc6xv7hwu):
     dependencies:
       '@drizzle-team/brocli': 0.10.2
       esbuild: 0.25.12
