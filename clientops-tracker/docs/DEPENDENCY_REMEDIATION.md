@@ -1,5 +1,13 @@
 # Dependency Remediation: Milestone 1B
 
+## Release recheck: 1 December 2026
+
+On released `1a18a5a`, `pnpm audit --prod` returned zero across 180 dependencies. Full audit returned critical [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) and moderate [GHSA-67mh-4wv8-2f99](https://github.com/advisories/GHSA-67mh-4wv8-2f99). The separate [Dependabot job](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/46666774178) stopped at 7.0.6 versus a 7.1.0 fix. The critical path is the workspace's ESLint 9.39.4 devDependency, including its peer consumers. Its declared `^7.0.6` accepts 7.1.0. Candidate #44 updates only that lock entry/edge, without overrides. A frozen installation, installed ESLint resolution, trusted child invocation and lint passed. Production audit remains zero; full audit now reports only the moderate esbuild issue. These are candidate results, not a change to released bytes.
+
+Stable Kit 0.31.11 still uses the legacy loader. Stop affected generation at **2026-12-02 00:00 UTC**. Studio is outside the exception. Do not bypass the release check, waive new findings or renew automatically. Runtime ORM migrations of committed SQL and digest verification do not use Kit. The candidate guard is not yet released to main.
+
+Review [#47](https://github.com/EdenCirakoglu/Client-Tracker/pull/47/files) independently. Upstream [8.7.2 and 8.7.5 security changes](https://express-rate-limit.mintlify.app/reference/changelog) address counter handling with skip options and inherited configuration properties. The API uses a server-defined limiter with neither skip option. The proposal updates the runtime package, ip-address and a separate optional semver lock edge. Its earlier application checks passed but policy was neutral. Reconcile the lock against the actual release, check the authentication limit and secure proxy behavior and require applicable fresh CI and policy before a separate merge decision.
+
 ## Release decision: 2026-11-20
 
 The candidate's November 19 Next.js advisories GHSA-7qx7-33qx-rqx2,

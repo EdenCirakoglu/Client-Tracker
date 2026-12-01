@@ -2,6 +2,15 @@
 
 ## Current First-Customer Launch Checklist
 
+| Task                    | Current evidence and next action                                                                                                                                                                                                                                |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Publish Meridian        | Completed for [main 1a18a5a](RELEASE_INTEGRATION.md#released-meridian-portal-1-december-2026): main CI, both registry images and isolated runtime/browser verification.                                                                                         |
+| Security and operations | Review #44 against main, then #45 against approved #44. Preserve backported tests. Review #47 separately. No tooling exception renewal; see [current findings](DEPENDENCY_REMEDIATION.md#release-recheck-1-december-2026).                                      |
+| Customer-owned pilot    | Not performed. Customer and operator must agree scope, host ownership and recovery owner; verify trusted HTTPS/renewal, real mail and alerts, tenant isolation, off-host restore and decision persistence before handover. No personally funded infrastructure. |
+| Enquiries               | Static quote page is separate from the private portal. No checkout, booking or paid installation is evidenced by a local test. DNS is not a release gate.                                                                                                       |
+
+## Historical Checklist: 15 November 2026
+
 Release preparation, rechecked 2026-11-15: main remains `cfec6e71a51975e224a2cee9ddda2238183b8b31`.
 PR #43's completed `46c2c8575a193e0ca08088f65647552acbcef8e6` design and evidence
 are preserved while the owner completes visual acceptance. The separate

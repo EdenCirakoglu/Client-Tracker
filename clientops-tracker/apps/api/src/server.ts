@@ -16,6 +16,6 @@ if (env.NODE_ENV === 'production' && env.DEPLOYMENT_MODE === 'production') {
 }
 
 app.listen(env.PORT, () => {
-  console.log(`ClientOps API listening on port ${env.PORT}`);
+  console.log('ClientOps API listening');
   startMailWorker();
 });
