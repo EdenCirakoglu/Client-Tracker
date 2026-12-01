@@ -1,5 +1,11 @@
 # CSRF and Production-Cookie Review
 
+## Released observations: 1 December 2026
+
+The exact [main image rehearsal](RELEASE_INTEGRATION.md#released-meridian-portal-1-december-2026) exercised production cookie flags, session revocation, CSRF rejection and permitted writes in an isolated local HTTPS fixture. It did not test a customer certificate, actual ingress trust or an external identity provider. The earlier CSRF (#1) and cookie (#3) owner dispositions are unchanged. The two backported session/cookie test files are byte-identical to released main on this candidate.
+
+Separately, [code-scanning alert #4](https://github.com/EdenCirakoglu/Client-Tracker/security/code-scanning/4) is open on released main: `js/clear-text-logging` at `apps/api/src/server.ts:19`. The interpolated value is the configured numeric port, not a demonstrated secret disclosure. Candidate #44 logs a fixed startup message with no environment-derived value. No suppression, dismissal or change to auth/proxy policy; require an actual analysis on the candidate and recheck the repository alert after any approved merge. This is distinct from Dependabot's esbuild alert, which also has number 4.
+
 ## November 20 source disposition
 
 The owner selected an owner-led, AI-assisted review, not an independent human audit. Alerts #1 and #3 were dismissed as conditional false positives after comparing their affected instances. See the [exact reviewed code and conditions](https://github.com/EdenCirakoglu/Client-Tracker/blob/531ee3e8f3d6f818ad1c7a806f20de17dac591db/clientops-tracker/docs/CSRF_REVIEW.md) and [policy conclusion](https://github.com/EdenCirakoglu/Client-Tracker/runs/136483789638). Neither exception permits disabling controls. Verify trusted HTTPS, forwarding and actual browser cookie attributes on the intended host; reopen the source assessment if routing, middleware or session configuration changes.
