@@ -1,5 +1,15 @@
 # Dependency Remediation: Milestone 1B
 
+## Replacement for the expiring Kit tooling exception
+
+Release `1a18a5a` and the original #44 candidate `5e23cbb` still contain the legacy esbuild loader. **Stop affected tooling on those installations at 2026-12-02 00:00 UTC.** There is no renewal. Committed SQL migrations are independent of Kit.
+
+The replacement candidate pins stable Kit 0.31.11 and uses a pnpm 9 parent-specific dependency removal, not an esbuild major-version substitution. The [published Kit manifest](https://registry.npmjs.org/drizzle-kit/0.31.11) declares both tsx and the [deprecated loader](https://registry.npmjs.org/@esbuild-kit%2fesm-loader/2.6.5); its shipped application code uses tsx and has no import of the legacy loader. The frozen graph omits that unused edge and its vulnerable esbuild 0.18.20 package. This is a project packaging change, not a claim of an upstream Kit fix.
+
+Generation fails closed unless the installed Kit and its active compilers match the reviewed graph (Kit 0.31.11; esbuild 0.25.12 directly and 0.28.2 via tsx). The pinned CLI patch rejects Studio and non-generation commands at its entry point, including direct CLI use; this is not a sandbox for someone able to replace local files. There is no vulnerable run admitted near the deadline. Tests cover stale graphs, direct entry points, unchanged historical snapshots and fresh SQL generation. Both Docker builds use the same committed patch.
+
+Reproduce from a clean workspace: `pnpm install --frozen-lockfile`, `pnpm audit`, `pnpm audit --prod`, `node --test scripts/tests/drizzle-tooling-policy.test.mjs`, and `node scripts/check-migration-generation.mjs`. No Studio, database credentials or reseeding are needed. Eden owns removal of the scoped override when a supported stable Kit drops the loader; review the graph, patch and generation results together on every tooling change. Full/production npm audits reported zero on this candidate, not on the already-published release.
+
 ## Release recheck: 1 December 2026
 
 On released `1a18a5a`, `pnpm audit --prod` returned zero across 180 dependencies. Full audit returned critical [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) and moderate [GHSA-67mh-4wv8-2f99](https://github.com/advisories/GHSA-67mh-4wv8-2f99). The separate [Dependabot job](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/46666774178) stopped at 7.0.6 versus a 7.1.0 fix. The critical path is the workspace's ESLint 9.39.4 devDependency, including its peer consumers. Its declared `^7.0.6` accepts 7.1.0. Candidate #44 updates only that lock entry/edge, without overrides. A frozen installation, installed ESLint resolution, trusted child invocation and lint passed. Production audit remains zero; full audit now reports only the moderate esbuild issue. These are candidate results, not a change to released bytes.

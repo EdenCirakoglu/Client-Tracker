@@ -1,0 +1,16 @@
+diff --git a/bin.cjs b/bin.cjs
+index c28f3e4732f0d911237dc1eb1bc466cefaa1b976..6fab6222e0ac038f6ce5732c35915ac08ce5a8ca 100644
+--- a/bin.cjs
++++ b/bin.cjs
+@@ -1,5 +1,11 @@
+ #!/usr/bin/env node
+ "use strict";
++// ClientOps supports only offline schema generation. Fail before loading any Kit code.
++const clientopsInfoOnly = process.argv.length === 3 && ["--help", "-h", "--version", "-v"].includes(process.argv[2]);
++if (process.argv[2] !== "generate" && !clientopsInfoOnly) {
++  process.stderr.write("ClientOps: only offline Drizzle Kit generation is supported; Studio is unavailable.\n");
++  process.exit(1);
++}
+ var __create = Object.create;
+ var __defProp = Object.defineProperty;
+ var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
