@@ -34,7 +34,11 @@
   },
   "pnpm": {
     "overrides": {
+      "drizzle-kit@0.31.11>@esbuild-kit/esm-loader": "-",
       "next@15.5.29>postcss": "8.5.31"
+    },
+    "patchedDependencies": {
+      "drizzle-kit@0.31.11": "patches/drizzle-kit@0.31.11.patch"
     }
   },
   "devDependencies": {
