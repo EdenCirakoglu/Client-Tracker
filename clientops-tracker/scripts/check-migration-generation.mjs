@@ -38,6 +38,23 @@ try {
     before,
     'Dependency upgrade must not generate or rewrite migrations or snapshots.',
   );
+  // Also exercise the SQL writer: a no-op comparison alone cannot verify first generation.
+  const fresh = join(temp, 'fresh');
+  execFileSync(
+    process.execPath,
+    [
+      kit,
+      'generate',
+      '--dialect=postgresql',
+      '--schema=./src/db/schema.ts',
+      '--name=release_probe',
+      `--out=${relative(api, fresh).replaceAll('\\', '/')}`,
+    ],
+    { cwd: api, encoding: 'utf8', timeout: 60000 },
+  );
+  const sql = readFileSync(join(fresh, '0000_release_probe.sql'), 'utf8');
+  assert.match(sql, /CREATE TABLE "tickets"/);
+  assert.match(sql, /CREATE TABLE "users"/);
   console.log('Migration generation unchanged; historical files were checked in a temporary copy.');
 } finally {
   assert.equal(dirname(resolve(temp)), resolve(tmpdir()));

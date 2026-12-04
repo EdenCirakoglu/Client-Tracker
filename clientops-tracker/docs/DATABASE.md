@@ -149,8 +149,9 @@ Drizzle keeps schema definitions close to TypeScript types, provides composable 
 ```bash
 pnpm db:generate
 pnpm db:migrate
-pnpm db:studio
 ```
+
+Studio is not part of the supported database workflow. Generate from reviewed local TypeScript schema only; applying committed SQL migrations does not require Kit.
 
 ## Disposable Data Only
 

@@ -306,10 +306,9 @@ pnpm db:migrate
 $env:SEED_RESET='true'
 pnpm db:seed
 Remove-Item Env:SEED_RESET
-pnpm db:studio
 ```
 
-See [docs/DATABASE.md](docs/DATABASE.md) for the schema and relationship model.
+Studio is unavailable. Inspect the schema in [docs/DATABASE.md](docs/DATABASE.md) or use a read-only SQL session on the intended database.
 
 ## Docker
 
