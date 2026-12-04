@@ -254,3 +254,19 @@ test('malformed URL and foreign revision fail without reflecting credentials', (
   );
   assert.throws(() => validatePrivateStaging(config(), { ...options, revision: 'e'.repeat(40) }));
 });
+
+test('the staging backup prefix must be in the normalized repository path', () => {
+  for (const repository of [
+    's3:https://storage.example/bucket/shared?prefix=/clientops-staging',
+    's3:https://storage.example/bucket/shared#/clientops-staging',
+    's3:https://storage.example/bucket/clientops-staging/../shared',
+    's3:https://private-value@storage.example/bucket/clientops-staging',
+  ]) {
+    const value = config();
+    value.services.operations.environment.RESTIC_REPOSITORY = repository;
+    assert.throws(
+      () => validatePrivateStaging(value, options),
+      /dedicated clientops-staging prefix/,
+    );
+  }
+});

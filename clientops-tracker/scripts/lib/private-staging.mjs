@@ -76,8 +76,16 @@ export function validatePrivateStaging(config, { revision, mode }) {
   if (operations.environment.MONITOR_ORIGIN !== env.APP_ORIGIN)
     fail('Monitor and browser origins must match the staging origin.');
   const repository = operations.environment.RESTIC_REPOSITORY ?? '';
-  if (!/^s3:https:\/\//.test(repository) || !/\/clientops-staging(?:\/|$)/.test(repository))
-    fail('Use an encrypted off-host S3 repository with a dedicated clientops-staging prefix.');
+  const backup = repository.startsWith('s3:https://') ? URL.parse(repository.slice(3)) : null;
+  if (
+    !backup ||
+    backup.username ||
+    backup.password ||
+    backup.search ||
+    backup.hash ||
+    !backup.pathname.split('/').includes('clientops-staging')
+  )
+    fail('Use an HTTPS S3 repository with a dedicated clientops-staging prefix.');
   for (const service of [postgres, operations]) {
     const mount = service.volumes?.find(
       (volume) => volume.target === (service === postgres ? '/var/lib/postgresql/data' : '/state'),
@@ -129,7 +137,7 @@ export function validatePrivateStaging(config, { revision, mode }) {
     project: 'clientops-staging',
     result: 'Configuration checks passed; no deployment or external acceptance performed.',
     pending: [
-      'Owner security/risk and restricted-deployment approval',
+      'Agreed customer-owned host, scope, recovery owner and private installation window',
       'Image labels, trusted TLS, firewall and proxy checks on the intended host',
       'Approved inbox receipt, off-host restore, alerts and human accessibility',
     ],
