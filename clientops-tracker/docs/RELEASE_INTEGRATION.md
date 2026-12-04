@@ -1,8 +1,15 @@
 # Release Integration Decisions
 
-## Candidate #44: not yet released
+## Verified release: 4 December 2026
 
-Against the released #43 tree, [#44](https://github.com/EdenCirakoglu/Client-Tracker/pull/44/files) includes an API startup logging change, dependency and Docker packaging changes, generation-policy and regression checks, and release documentation. It is no longer a tests-and-docs-only change. The scoped [tooling remediation](DEPENDENCY_REMEDIATION.md) affects development/build tooling; it does not change the database schema or renew the old exception. A passing PR run does not verify published images. The receipt below still belongs to #43.
+Use main `2f20fb75d4125ecbe7e440a13977570b379757f8` for installation scoping. Its tree matches the approved #44 head `47b8d9fd9cd53ae60e5a60b191ec81ad129037df`. [Main CI](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/47323621562), [main CodeQL analyses](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/47323619087) and [both publications](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/47326033506) passed. The [release receipt](https://github.com/EdenCirakoglu/Client-Tracker/pull/44#issuecomment-7410788726) records the separate PR policy result, exact reproduction inputs, two report checksums and the distinction between local and customer-host verification.
+
+| Published image                          | Verified index digest                                                     |
+| ---------------------------------------- | ------------------------------------------------------------------------- |
+| ghcr.io/edencirakoglu/client-tracker-api | `sha256:b05c0ce3a63c83ea2a3dcf14f5e93525e18f30c08b1c59e0da48c2cbdffcdea1` |
+| ghcr.io/edencirakoglu/client-tracker-web | `sha256:4c96a1dee614eaef40df20b4463c6fc78579bcf5368c6b27caf738c5162d799e` |
+
+Both OCI labels matched main. Nine digest-only runtime checks and three Meridian browser scenarios passed; neither image was rebuilt. No schema migration or worker transition was introduced by #44. The prior schema compatibility rules still apply. A rollback must not run the withdrawn tooling from an older install. The read-only private-staging preflight in #45 is not part of #44. A successful local outage/recovery drill is not an off-host customer restore.
 
 ## Released Meridian portal: 1 December 2026
 

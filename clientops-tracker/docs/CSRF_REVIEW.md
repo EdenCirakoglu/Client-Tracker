@@ -1,5 +1,7 @@
 # CSRF and Production-Cookie Review
 
+On 4 December, both [main CodeQL analyses](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/47323619087) passed on released `2f20fb75d4125ecbe7e440a13977570b379757f8`; GitHub reports startup-log alert [#4](https://github.com/EdenCirakoglu/Client-Tracker/security/code-scanning/4) fixed, not dismissed. The [digest-only fixture](https://github.com/EdenCirakoglu/Client-Tracker/pull/44#issuecomment-7410788726) passed its cookie, CSRF and revocation checks. This does not reopen the earlier owner dispositions or establish trusted ingress on a customer host.
+
 ## Released observations: 1 December 2026
 
 The exact [main image rehearsal](RELEASE_INTEGRATION.md#released-meridian-portal-1-december-2026) exercised production cookie flags, session revocation, CSRF rejection and permitted writes in an isolated local HTTPS fixture. It did not test a customer certificate, actual ingress trust or an external identity provider. The earlier CSRF (#1) and cookie (#3) owner dispositions are unchanged. The two backported session/cookie test files are byte-identical to released main on this candidate.

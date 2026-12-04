@@ -2,12 +2,12 @@
 
 ## Current First-Customer Launch Checklist
 
-| Task                    | Current evidence and next action                                                                                                                                                                                                                                |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Publish Meridian        | Completed for [main 1a18a5a](RELEASE_INTEGRATION.md#released-meridian-portal-1-december-2026): main CI, both registry images and isolated runtime/browser verification.                                                                                         |
-| Security and operations | Review #44 against main, then #45 against approved #44. Preserve backported tests. Review #47 separately. No tooling exception renewal; see [current findings](DEPENDENCY_REMEDIATION.md#release-recheck-1-december-2026).                                      |
-| Customer-owned pilot    | Not performed. Customer and operator must agree scope, host ownership and recovery owner; verify trusted HTTPS/renewal, real mail and alerts, tenant isolation, off-host restore and decision persistence before handover. No personally funded infrastructure. |
-| Enquiries               | Static quote page is separate from the private portal. No checkout, booking or paid installation is evidenced by a local test. DNS is not a release gate.                                                                                                       |
+| Task                    | Current evidence and next action                                                                                                                                                                                                                                                                     |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Verified release        | [Main 2f20fb7](RELEASE_INTEGRATION.md#verified-release-4-december-2026): main CI, CodeQL analyses, both publications, nine digest-only fixture checks and three Meridian browser scenarios passed.                                                                                                   |
+| Security and operations | #44 is released; [patched frozen tooling](DEPENDENCY_REMEDIATION.md#released-replacement-for-the-expired-kit-tooling-exception) replaces the expired exception. Review the incremental #45 handoff against main; keep #47 separate. Repeat exact-main image verification after any subsequent merge. |
+| Customer-owned pilot    | Not performed. Customer and operator must agree scope, host ownership and recovery owner; verify trusted HTTPS/renewal, real mail and alerts, tenant isolation, off-host restore and decision persistence before handover. No personally funded infrastructure.                                      |
+| Enquiries               | The [public quote page](https://www.clientopsjournal.com/) is live. It is neither the portal nor checkout. Scope, terms and a customer-approved installation window come before payment.                                                                                                             |
 
 ## Historical Checklist: 30 November 2026
 

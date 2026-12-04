@@ -3,13 +3,13 @@
 **Private draft preparation only. Nothing submitted, scheduled or deployed.**
 Intended first advertised version: **0.2.0**, currently **0.2.0 preview, unreleased**.
 This is a proposed launch label, not a tag or a package-version/release claim.
-The preview depends on PR #22 and this branding PR. Advertise the merged version
-only after independent security review, main CI, exact-image verification and
-the relevant public visitor-path acceptance.
+Product and branding changes are now in the verified images. The old gallery
+remains labelled with its original revision. A repository release is not a
+published listing or an independently audited customer installation.
 
-## Release boundary: 1 December 2026
+## Release boundary: 4 December 2026
 
-The Meridian portal has now been [verified in released images](../RELEASE_INTEGRATION.md#released-meridian-portal-1-december-2026). The gallery below still belongs to the historical preview; it is not relabelled as capture from the released images. The quote page is public; the full portal and customer installation are not. Product Hunt remains a draft.
+The Meridian portal has been [verified in released images](../RELEASE_INTEGRATION.md#verified-release-4-december-2026). The gallery below still belongs to the historical preview; it is not relabelled as capture from the released images. The quote page is public; the full portal and customer installation are not. Product Hunt remains a draft.
 
 ## Historical contents
 

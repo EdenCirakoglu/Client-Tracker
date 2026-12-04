@@ -5,8 +5,8 @@
 Use this handoff for scoping, not as authorization to buy, deploy or take a deposit. The first offer is one installation and handover on an agency's own accounts. The operator and customer must agree a private host, access window, named recovery owner, RTO/RPO, sender and test recipients, backup destination and independent key escrow before scheduling. Keep the worksheet, keys, inbox and rendered Compose configuration outside Git and this packet.
 
 1. Review the [scope, exclusions and support](SERVICES.md) and [operator controls](OPERATOR_CONTROLS.md). Record cost approval and who owns hosting, ongoing operations and revocation.
-2. Use the [release receipt](RELEASE_INTEGRATION.md#released-meridian-portal-1-december-2026) to identify both verified images for main `1a18a5a2748787f8a60ba5f81492f399ebd15359`. Pull by digest; inspect `org.opencontainers.image.revision` on **both**. Never use a static demo, candidate image or mutable tag as proof of installation. No customer-host verification has taken place.
-3. For deployment, use a clean checkout of the separately approved release and its documented runner, not a loose copy of scripts from this review packet. In particular, the additional staging preflight in #45 is **not** in the #43 release; do not copy it into a checkout whose cleanliness the deploy runner verifies. If #44/#45 merge, verify the new main CI, both publications, OCI labels and digest-only fixture again before changing this selection.
+2. Select the [verified #44 release and both digests](RELEASE_INTEGRATION.md#verified-release-4-december-2026), main `2f20fb75d4125ecbe7e440a13977570b379757f8`. Pull by digest and inspect `org.opencontainers.image.revision` on **both**. A static demo, passing PR, or mutable tag is not an installation receipt. No customer-host verification has taken place.
+3. Use the clean release checkout and its documented deployment runner. The additional staging preflight in #45 is **not** in #44: do not copy candidate scripts into a checkout whose cleanliness the runner verifies. For the full #45 procedure below, first release #45 separately and verify its resulting CI, publications, labels and digest-only fixture. Until then this packet is for review.
 4. Use an isolated host/project and private ingress; no public DB/API ports or demo access. Confirm trusted HTTPS and renewal, restricted roles, actual invitation/decision receipt, denied cross-organisation access and an operator-observed alert. Restore an encrypted off-host backup into a different instance and verify the same recorded decision and relationships. Record timing and the customer/operator sign-off. A rollback needs compatible writers and schema, or a tested restore/repair-forward path.
 5. Handover includes revocation instructions, the recovery owner and the agreed support window. Neither DNS for the public quote page nor availability of checkout is an installation test.
 
@@ -250,8 +250,8 @@ and historical fixture TLS are not real-service or independent security approval
    not prove secret entropy, firewall rules, image provenance or TLS validity.
    Existing `deploy apply` still checks actual image labels and readiness. Keep
    the rendered JSON private: it contains secrets. Use `--mode=update` on updates.
-   These commands require the reviewed release containing this preflight; the
-   older cfec6e71 release does not contain it or the Meridian product features.
+   These commands require a released revision containing this preflight. Verified
+   #44 contains Meridian but not the #45 preflight; do not skip or fabricate that step.
 
 7. **Verify restriction and the three jobs.** Inspect `docker ps`/`ss -lntp` on the
    host; only loopback proxy ports and approved SSH should be bound. From an

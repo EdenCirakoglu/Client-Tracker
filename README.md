@@ -21,7 +21,7 @@ The released portal includes **Start here**, with
 client-scoped administrator setup and role-specific help. See the
 [user guide](clientops-tracker/docs/FIRST_CUSTOMER_GUIDE.md) and
 [private staging checklist](clientops-tracker/docs/PRIVATE_STAGING.md).
-See the [#37 release verification](https://github.com/EdenCirakoglu/Client-Tracker/pull/37#issuecomment-7278890674).
+See the [current release and verified image digests](https://github.com/EdenCirakoglu/Client-Tracker/pull/44#issuecomment-7410788726).
 
 Manage client projects, support tickets, comments, releases, and advisory rule-based triage through a role-aware Next.js dashboard and an Express REST API backed by PostgreSQL and Drizzle.
 
@@ -31,7 +31,7 @@ staff preview progress summaries before publishing them to the client portal.
 
 The delivery journal preserves notification
 destinations through sign-in. See the [revision-specific review and matched captures](clientops-tracker/docs/DELIVERY_JOURNAL.md).
-The full-portal Meridian refresh in #43 is a review candidate, not a deployed service.
+The verified images include Meridian throughout the portal. The [public quote page](https://www.clientopsjournal.com/) and fictional walkthrough do not provide access to a hosted portal.
 
 ## Open Source and Paid Services
 
