@@ -4,7 +4,9 @@ import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
+import { assertKitAllowed } from './drizzle-tooling-policy.mjs';
 
+assertKitAllowed('generate');
 const api = resolve('apps/api');
 const require = createRequire(join(api, 'package.json'));
 const kit = join(dirname(require.resolve('drizzle-kit')), 'bin.cjs');
@@ -36,6 +38,23 @@ try {
     before,
     'Dependency upgrade must not generate or rewrite migrations or snapshots.',
   );
+  // Also exercise the SQL writer: a no-op comparison alone cannot verify first generation.
+  const fresh = join(temp, 'fresh');
+  execFileSync(
+    process.execPath,
+    [
+      kit,
+      'generate',
+      '--dialect=postgresql',
+      '--schema=./src/db/schema.ts',
+      '--name=release_probe',
+      `--out=${relative(api, fresh).replaceAll('\\', '/')}`,
+    ],
+    { cwd: api, encoding: 'utf8', timeout: 60000 },
+  );
+  const sql = readFileSync(join(fresh, '0000_release_probe.sql'), 'utf8');
+  assert.match(sql, /CREATE TABLE "tickets"/);
+  assert.match(sql, /CREATE TABLE "users"/);
   console.log('Migration generation unchanged; historical files were checked in a temporary copy.');
 } finally {
   assert.equal(dirname(resolve(temp)), resolve(tmpdir()));

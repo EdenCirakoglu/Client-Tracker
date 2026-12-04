@@ -1,6 +1,7 @@
 import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { approveScope } from './helpers/scope-review';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -119,7 +120,7 @@ test('administrator checklist, review notices, explicit summary delivery and pre
     await expect(admin.getByRole('heading', { name: 'Installation setup' })).toBeVisible();
     const checklist = admin.getByRole('region', { name: 'Installation setup' });
     if ((await checklist.locator('details').getAttribute('open')) === null)
-      await checklist.getByText('Setup checklist', { exact: true }).click();
+      await checklist.getByText('Installation checklist', { exact: true }).click();
     await expect(
       checklist.getByRole('link', { name: /Add client organisation details/ }),
     ).toBeVisible();
@@ -160,8 +161,7 @@ test('administrator checklist, review notices, explicit summary delivery and pre
       ticket.id,
     );
     await client.goto(`/tickets/${ticket.id}`);
-    await client.getByLabel('Scope decision').selectOption('APPROVED');
-    await client.getByRole('button', { name: 'Record scope decision', exact: true }).click();
+    await approveScope(client, 1);
     await expect(client.getByText('Revision 1: Approved', { exact: true })).toBeVisible();
     await capturedNotice(
       staff,
@@ -227,7 +227,9 @@ test('administrator checklist, review notices, explicit summary delivery and pre
     ).toBeVisible();
     await accessible(client);
     await capture(client, 'summary-client-mobile');
-    const headings = await client.locator('main h2').allTextContents();
+    const headings = await client.locator('main h2, main h3').allTextContents();
+    expect(headings).toContain('Delivery decisions');
+    expect(headings).toContain('Resolved requests');
     expect(headings.indexOf('Delivery decisions')).toBeLessThan(
       headings.indexOf('Resolved requests'),
     );
@@ -349,7 +351,7 @@ test('captured workflow emails retain the record and section through sign-in wit
     });
     const scopeUrl = await notice(ticket.id, 'scope');
     await followSignedOut(scopeUrl, 'scope');
-    await client.getByRole('button', { name: 'Record scope decision', exact: true }).click();
+    await approveScope(client, 1);
     await expect(client.getByText('Revision 1: Approved', { exact: true })).toBeVisible();
     await client.reload();
     await expect(client.getByText('Revision 1: Approved', { exact: true })).toBeVisible();

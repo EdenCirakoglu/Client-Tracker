@@ -2,6 +2,62 @@
 
 ## Current First-Customer Launch Checklist
 
+| Task                    | Current evidence and next action                                                                                                                                                                                                                                |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Publish Meridian        | Completed for [main 1a18a5a](RELEASE_INTEGRATION.md#released-meridian-portal-1-december-2026): main CI, both registry images and isolated runtime/browser verification.                                                                                         |
+| Security and operations | Review #44 against main, then #45 against approved #44. Preserve backported tests. Review #47 separately. No tooling exception renewal; see [current findings](DEPENDENCY_REMEDIATION.md#release-recheck-1-december-2026).                                      |
+| Customer-owned pilot    | Not performed. Customer and operator must agree scope, host ownership and recovery owner; verify trusted HTTPS/renewal, real mail and alerts, tenant isolation, off-host restore and decision persistence before handover. No personally funded infrastructure. |
+| Enquiries               | Static quote page is separate from the private portal. No checkout, booking or paid installation is evidenced by a local test. DNS is not a release gate.                                                                                                       |
+
+## Historical Checklist: 15 November 2026
+
+Release preparation, rechecked 2026-11-15: main remains `cfec6e71a51975e224a2cee9ddda2238183b8b31`.
+PR #43's completed `46c2c8575a193e0ca08088f65647552acbcef8e6` design and evidence
+are preserved while the owner completes visual acceptance. The separate
+`release/security-integration-review-2026-11-15` increment changes only tests and
+release records; no merge, deployment, alert disposition or dependency upgrade.
+
+| Release task                  | Status / tested revision and evidence                                                                                                                                                     | Next action                                                                                                                                                                    | Owner                               |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------- |
+| Stack integration             | [Rechecked heads, bases and checks](RELEASE_INTEGRATION.md); #22 -> #34 -> #35 -> #36 -> #37 -> #43. #37 workflow conflict reproduced; other immediate bases mergeable.                   | Independently review #22 first; no merge until blockers resolved. After each approved parent merge, retarget/recheck the next actual main diff.                                | Maintainer + owner                  |
+| CSRF / cookie policy          | [Fresh review packet](CSRF_REVIEW.md): no bypass demonstrated; #22 policy still fails, cookie finding remains open on main. Added production proxy/cookie negative and positive controls. | Independent reviewer reproduces controls and explicitly decides each proposed classification; no dismissal or policy weakening here.                                           | Security reviewer + owner           |
+| Development tooling           | [Fresh unchanged-lock audit and metadata](DEPENDENCY_REMEDIATION.md): runtime audit zero; full audit two moderates, no compatible stable parent fix established.                          | Decide the explicit time-limited proposals or require a separately verified supported remedy. Expired November 4 deadline is not approval.                                     | Owner; maintainer monitors upstream |
+| Cloudflare Git build          | Supplied build log proves missing `previews` configuration for `npx wrangler preview`; separate from passing application CI. Public static walkthrough still HTTP 200.                    | Confirm intended static-preview target/root/build settings before any separately approved configuration; preserve current site/check.                                          | Owner                               |
+| Published release and staging | [cfec6e71 evidence](RELEASE_CFEC6E71.md) retained, not rerun/relabelled. [Private staging entry gates](PRIVATE_STAGING.md) updated.                                                       | After every approved merge: main CI, both publications, digest-pinned no-build isolated runtime verification; then explicit staging authorization and real-service acceptance. | Maintainer + operator               |
+| Visual and human acceptance   | #43 hosted CI and matched captures preserved; no redesign in this increment.                                                                                                              | Owner visual acceptance and actual human screen-reader walkthrough remain pending.                                                                                             | Owner + human tester                |
+
+Updated 2026-11-15: portal-wide Meridian is a separate, unmerged increment in
+[draft PR #43](https://github.com/EdenCirakoglu/Client-Tracker/pull/43), based on
+#37 with #36's later CI isolation fix preserved. It carries the identity into the
+shared shell, three role dashboards and operational/account routes. The new
+personal workflow queue preserves separate ticket, delivery and acceptance facts.
+[Current portal evidence and preview](MERIDIAN_PORTAL.md) and the
+[complete route checklist](MERIDIAN_PORTAL_ROUTES.md) supersede neither the
+historical #37 captures nor published-release evidence below.
+
+The [November 15 composition follow-up](MERIDIAN_COMPOSITION_REVIEW.md) replaces
+dashboard column wrappers with direct role regions, adds shared tonal surface
+variants and tightens real ticket review. Owner fidelity acceptance is still
+pending; engineering visual checks are not that acceptance. Its current source
+checkpoint is `31fde615b722edfc4f1561ceee264af364ecff65`; final-head CI and capture
+provenance remain linked from the draft PR. Next action: inspect the same-data
+Admin and Client ticket comparisons, then review all role/mobile states. Owner:
+maintainer for verification, repository owner for acceptance. No merge is requested.
+
+| Portal task                   | Status / evidence                                                                                                                                          | Next action                                                                                                                                     | Owner              |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| Full-portal Meridian          | Implemented; role hierarchy, selected-client setup and named-reviewer feedback in #43                                                                      | Review final-head CI, matched captures and route checklist                                                                                      | Maintainer + owner |
+| Specification fidelity        | [Visual reconciliation](MERIDIAN_SPEC_RECONCILIATION.md): 232/72 shell, compact setup, 12-column task grid, genuine typography and shared reading surfaces | Review matching dashboard/ticket captures and final-head checks; keep unimplemented product capabilities explicitly deferred                    | Maintainer + owner |
+| Integration sequence          | #43 remains stacked on #37; no merge or automatic publication requested                                                                                    | After separately approved parent merges, retarget and revalidate against actual main; verify every resulting image by digest without rebuilding | Maintainer         |
+| Security and human acceptance | Inherited CSRF/cookie decision and development-tool risks remain open; human screen-reader walkthrough pending                                             | Independent security review and actual human acceptance; do not infer either from automated UI checks                                           | Owner + reviewers  |
+
+Meridian ticket review is a separate, unmerged increment in
+[PR #37](https://github.com/EdenCirakoglu/Client-Tracker/pull/37), stacked on #36.
+[Revision-specific evidence, preview and manual checks](MERIDIAN_REVIEW.md) cover
+the real Revision River, word diff and exact-revision approval. No API/schema,
+published release or security-policy change is implied. Preserve the earlier
+release results below; retarget and revalidate only after approved parent merges.
+
 Updated 2026-11-10. Main is `cfec6e71a51975e224a2cee9ddda2238183b8b31`
 after #20 and #31 merged. Its main CI, both publications and a **new**
 digest-pinned registry rehearsal passed. PR #22 now targets main and has been reconciled; it remains draft and unmerged.
@@ -44,6 +100,7 @@ into the product branch. No contact, checkout or public launch is activated.
 | Selected-client guidance       | Implemented on the #34-dependent candidate; scoped API/role guide/customer journey tests in [current evidence](FIRST_CUSTOMER_READINESS.md)                                                     | Review candidate CI and actual screenshots, then independent first-visit tasks; no parent merge inferred                           | Maintainer + owner             |
 | Remaining dependency decisions | Kit/esbuild and minimatch findings remain visible; November 4 Kit deadline expired without approval                                                                                             | Review supported remedies or make an explicit time-limited decision; no acceptance inferred from clean production audit            | Repository owner               |
 | Each future approved merge     | None authorized in this run; automatic image publication follows successful main push CI                                                                                                        | Verify exact main SHA CI, both publications and digest-pinned runtime **without rebuilding**, after each separately approved merge | Release maintainer             |
+| Meridian ticket review         | [PR #37 and exact evidence](MERIDIAN_REVIEW.md): local 205 API / 34 helper / 3 focused browser tests, production build and native zoom passed                                                   | Review the ticket-first design and final-head hosted CI; preserve parent dependency and security gates                             | Maintainer + owner             |
 | Human accessibility            | Automated checks are not a human screen-reader walkthrough                                                                                                                                      | Assign reviewer; record actual speech, versions and issues                                                                         | Accessibility reviewer         |
 | Real staging                   | Not accepted; local captured email and certificates are fixtures only                                                                                                                           | Trusted HTTPS/renewal, SMTP, encrypted off-host restore, real alerts/monitoring, recovery owner and RTO/RPO                        | Customer operator              |
 | Installation offer and pilot   | [Offer and pilot materials](FIRST_CUSTOMER_PILOT.md) prepared, not approved or purchased                                                                                                        | Approve terms/capacity and genuine booking/checkout; separately authorize pilot contact                                            | Repository owner               |
