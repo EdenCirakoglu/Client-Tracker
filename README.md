@@ -1,27 +1,21 @@
-# ClientOps Tracker
+# <img src="clientops-tracker/apps/web/public/brand/journal-v3.png" width="32" height="32" alt=""> ClientOps Tracker
 
-<img src="clientops-tracker/apps/web/public/brand/journal-v3.png" width="48" height="48" alt="">
+ClientOps Tracker helps software agencies see what a client agreed to, what shipped, and whether the client accepted it.
 
-[Try the public fictional walkthrough](https://proud-credit-1b94.eden-cirakoglu.workers.dev/) |
-[Product Hunt draft pack](clientops-tracker/docs/product-hunt/README.md).
-The walkthrough is a read-only fictional example, not a hosted customer portal.
+- [**Try the fictional walkthrough**](https://proud-credit-1b94.eden-cirakoglu.workers.dev/)
+- [**Install it yourself — free**](clientops-tracker/docs/INSTALLATION_GUIDE.md#installation-and-upgrade-path)
+- [**Ask me to install it**](https://www.clientopsjournal.com/)
+
+The walkthrough is a read-only example, not a hosted portal. The MIT-licensed software is free;
+assisted installation is an optional service on infrastructure your agency owns.
 
 [![CI](https://github.com/EdenCirakoglu/Client-Tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/EdenCirakoglu/Client-Tracker/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-
-Open-source support and delivery operations platform for small software teams.
-
-**Current launch work:** [first-customer checklist](clientops-tracker/docs/ROADMAP.md)
-and [baseline/maintenance evidence](clientops-tracker/docs/LAUNCH_BASELINE.md).
-Free MIT software; optional [assisted installation](clientops-tracker/docs/SERVICES.md)
-starts with a draft GBP 750 quote for customer-owned hosting. Confirm scope,
-feasibility, terms and tax before payment. There is no checkout on this site.
 
 The released portal includes **Start here**, with
 client-scoped administrator setup and role-specific help. See the
 [user guide](clientops-tracker/docs/FIRST_CUSTOMER_GUIDE.md) and
 [private staging checklist](clientops-tracker/docs/PRIVATE_STAGING.md).
-See the [current release and verified image digests](https://github.com/EdenCirakoglu/Client-Tracker/pull/44#issuecomment-7410788726).
 
 Manage client projects, support tickets, comments, releases, and advisory rule-based triage through a role-aware Next.js dashboard and an Express REST API backed by PostgreSQL and Drizzle.
 
@@ -39,7 +33,8 @@ The code remains [MIT-licensed](LICENSE): commercial use, modification and redis
 
 Start with **assisted installation**: a scoped private deployment, configuration, branding and onboarding. Payment is for delivery expertise and an agreed service, not exclusive repository access.
 
-[Request an installation quote](mailto:support@clientopsjournal.com?subject=ClientOps%20Tracker%20installation%20quote) | [Installation scope and support](clientops-tracker/docs/SERVICES.md#one-agency-installation-package)
+The draft quote starts at GBP 750. Confirm scope, feasibility, terms and tax before payment.
+[Request an installation quote](https://www.clientopsjournal.com/) | [Installation scope and support](clientops-tracker/docs/SERVICES.md#one-agency-installation-package)
 
 An enquiry is not a booking or a payment. Hosting and provider accounts belong to the customer; the MIT-licensed software remains available without buying installation.
 
@@ -78,3 +73,10 @@ pnpm install --frozen-lockfile
 ```
 
 Continue with the [local setup](clientops-tracker/README.md). Public hosting is a separate step: this repository does not claim a live deployment or a passing hosted workflow without an actual run.
+
+## Maintainer Resources
+
+- [Product Hunt draft pack](clientops-tracker/docs/product-hunt/README.md)
+- [First-customer checklist](clientops-tracker/docs/ROADMAP.md) and [maintenance evidence](clientops-tracker/docs/LAUNCH_BASELINE.md)
+- [API and web image publication for `e7525113` (PR #45)](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/47350180656)
+- [Historical image digests and runtime verification for `2f20fb75` (PR #44)](https://github.com/EdenCirakoglu/Client-Tracker/pull/44#issuecomment-7410788726)
