@@ -1,4 +1,6 @@
 FROM postgres:16-alpine
+# Direct restic commands bypass operate.sh. Keep their cache on the writable tmpfs too.
+ENV RESTIC_CACHE_DIR=/tmp/restic-cache
 ARG SOURCE_REVISION=unrecorded
 LABEL org.opencontainers.image.revision=$SOURCE_REVISION
 LABEL org.opencontainers.image.source=https://github.com/EdenCirakoglu/Client-Tracker
