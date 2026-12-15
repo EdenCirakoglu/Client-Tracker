@@ -3,11 +3,24 @@
 **Private draft preparation only. Nothing submitted, scheduled or deployed.**
 Intended first advertised version: **0.2.0**, currently **0.2.0 preview, unreleased**.
 This is a proposed launch label, not a tag or a package-version/release claim.
-The preview depends on PR #22 and this branding PR. Advertise the merged version
-only after independent security review, main CI, exact-image verification and
-the relevant public visitor-path acceptance.
+Product and branding changes are now in the verified images. The old gallery
+remains labelled with its original revision. A repository release is not a
+published listing or an independently audited customer installation.
 
-## Contents
+## Release boundary: 4 December 2026
+
+The Meridian portal has been [verified in released images](../RELEASE_INTEGRATION.md#verified-release-4-december-2026). The gallery below still belongs to the historical preview; it is not relabelled as capture from the released images. The quote page is public; the full portal and customer installation are not. Product Hunt remains a draft.
+
+## Historical contents
+
+November 16 release boundary: the Meridian interface at PR #43
+`46c2c8575a193e0ca08088f65647552acbcef8e6` is **candidate-only**, not in published
+main images. Its [real matched captures](../MERIDIAN_COMPOSITION_REVIEW.md) may be
+reviewed privately, but must not be relabelled released-product screenshots.
+The three gallery files below remain historical branding-preview captures at
+their recorded revision. Recapture the same three shipment states only after
+the approved Meridian merge, main CI and digest-pinned runtime verification.
+No new screenshots or Product Hunt submission are claimed in this preparation.
 
 - [Canonical approved v3 PNG](../../apps/web/public/brand/journal-v3.png)
   is used by the application, favicon, account screens and walkthrough.
@@ -89,8 +102,10 @@ and two unaccepted development-tool findings remain. No checks or policy change
 is part of branding.
 
 Keep Preview labels on the gallery/form until the advertised version is released.
-The repository is a genuine current destination; the walkthrough has **no public
-URL yet**. Contact route, final price, capacity, terms and genuine booking/checkout
+The repository is a genuine current destination. The separate [public fictional
+walkthrough](https://proud-credit-1b94.eden-cirakoglu.workers.dev/) now exists;
+it is a simulation, not the writable portal or released Meridian interface, and
+was left unchanged. Contact route, final price, capacity, terms and genuine booking/checkout
 are internal owner tasks. Do not add dead Book/Buy links or publish localhost.
 The software is free under MIT; assisted installation is a separately priced service.
 
