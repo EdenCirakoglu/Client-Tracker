@@ -224,6 +224,24 @@ try {
   }
   if (/^Fixture CSRF request failed with HTTP \d{3}\.$/.test(error?.message ?? ''))
     console.error(error.message);
+  try {
+    const apiId = compose(['ps', '-aq', 'api']);
+    const state = docker([
+      'inspect',
+      '--format',
+      '{{.State.Status}} restarts={{.RestartCount}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}}',
+      apiId,
+    ]);
+    console.error(`API: ${state}`);
+    const recent = compose(['logs', '--no-color', '--no-log-prefix', '--tail=8', 'nginx']);
+    // Never emit raw proxy logs, URLs or request bodies.
+    for (const entry of recent.matchAll(
+      /method=[A-Z]+ status=\d{3} upstream=[\d,-]+ duration=[\d.]+/g,
+    ))
+      console.error(entry[0]);
+  } catch {
+    console.error('Container diagnostics unavailable.');
+  }
   if (['Error', 'TimeoutError', 'AssertionError'].includes(error?.name))
     console.error(`Failure type: ${error.name}.`);
   process.exitCode = 1;
