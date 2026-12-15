@@ -1,11 +1,23 @@
 import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { approveScope } from './helpers/scope-review';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 async function login(page: Page, role: string) {
+  const configuration = page.waitForResponse(
+    (response) => new URL(response.url()).pathname === '/api/auth/config',
+  );
   await page.goto('/login');
+  const response = await configuration;
+  expect(
+    response.status(),
+    `Demo login configuration; auth budget remaining: ${response.headers()['ratelimit'] ?? 'unknown'}`,
+  ).toBe(200);
+  expect((await response.json()).data.demoEnabled, 'Disposable demo access must be enabled').toBe(
+    true,
+  );
   await page.getByRole('button', { name: `Continue as ${role}`, exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
 }
@@ -108,7 +120,7 @@ test('administrator checklist, review notices, explicit summary delivery and pre
     await expect(admin.getByRole('heading', { name: 'Installation setup' })).toBeVisible();
     const checklist = admin.getByRole('region', { name: 'Installation setup' });
     if ((await checklist.locator('details').getAttribute('open')) === null)
-      await checklist.getByText('Setup checklist', { exact: true }).click();
+      await checklist.getByText('Installation checklist', { exact: true }).click();
     await expect(
       checklist.getByRole('link', { name: /Add client organisation details/ }),
     ).toBeVisible();
@@ -149,8 +161,7 @@ test('administrator checklist, review notices, explicit summary delivery and pre
       ticket.id,
     );
     await client.goto(`/tickets/${ticket.id}`);
-    await client.getByLabel('Scope decision').selectOption('APPROVED');
-    await client.getByRole('button', { name: 'Record scope decision', exact: true }).click();
+    await approveScope(client, 1);
     await expect(client.getByText('Revision 1: Approved', { exact: true })).toBeVisible();
     await capturedNotice(
       staff,
@@ -216,7 +227,9 @@ test('administrator checklist, review notices, explicit summary delivery and pre
     ).toBeVisible();
     await accessible(client);
     await capture(client, 'summary-client-mobile');
-    const headings = await client.locator('main h2').allTextContents();
+    const headings = await client.locator('main h2, main h3').allTextContents();
+    expect(headings).toContain('Delivery decisions');
+    expect(headings).toContain('Resolved requests');
     expect(headings.indexOf('Delivery decisions')).toBeLessThan(
       headings.indexOf('Resolved requests'),
     );
@@ -258,10 +271,10 @@ test('captured workflow emails retain the record and section through sign-in wit
     const target = new URL(baseURL);
     if (
       !['localhost', '127.0.0.1'].includes(target.hostname) ||
-      !['8443', '8460'].includes(target.port)
+      !['8443', '8460', '8480'].includes(target.port)
     )
       throw new Error(
-        'Email navigation requires the named hardening or launch disposable fixture.',
+        'Email navigation requires the named hardening, launch or customer disposable fixture.',
       );
     // This independent scenario must not inherit the prior suite's in-memory IP budget.
     // Restart only the fixture API, retaining sessions, records and database-backed limits.
@@ -270,7 +283,7 @@ test('captured workflow emails retain the record and section through sign-in wit
       [
         'scripts/hardening-stack.mjs',
         'restart-demo-api',
-        ...(target.port === '8460' ? ['--launch'] : []),
+        ...(target.port === '8480' ? ['--customer'] : target.port === '8460' ? ['--launch'] : []),
       ],
       { stdio: 'inherit' },
     );
@@ -338,7 +351,7 @@ test('captured workflow emails retain the record and section through sign-in wit
     });
     const scopeUrl = await notice(ticket.id, 'scope');
     await followSignedOut(scopeUrl, 'scope');
-    await client.getByRole('button', { name: 'Record scope decision', exact: true }).click();
+    await approveScope(client, 1);
     await expect(client.getByText('Revision 1: Approved', { exact: true })).toBeVisible();
     await client.reload();
     await expect(client.getByText('Revision 1: Approved', { exact: true })).toBeVisible();

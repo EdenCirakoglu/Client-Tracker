@@ -2,20 +2,100 @@
 
 ## Current First-Customer Launch Checklist
 
-Updated 2026-11-08. Main is `cfec6e71a51975e224a2cee9ddda2238183b8b31`
+| Task                    | Current evidence and next action                                                                                                                                                                                                                                                                     |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Verified release        | [Main 2f20fb7](RELEASE_INTEGRATION.md#verified-release-4-december-2026): main CI, CodeQL analyses, both publications, nine digest-only fixture checks and three Meridian browser scenarios passed.                                                                                                   |
+| Security and operations | #44 is released; [patched frozen tooling](DEPENDENCY_REMEDIATION.md#released-replacement-for-the-expired-kit-tooling-exception) replaces the expired exception. Review the incremental #45 handoff against main; keep #47 separate. Repeat exact-main image verification after any subsequent merge. |
+| Customer-owned pilot    | Not performed. Customer and operator must agree scope, host ownership and recovery owner; verify trusted HTTPS/renewal, real mail and alerts, tenant isolation, off-host restore and decision persistence before handover. No personally funded infrastructure.                                      |
+| Enquiries               | The [public quote page](https://www.clientopsjournal.com/) is live. It is neither the portal nor checkout. Scope, terms and a customer-approved installation window come before payment.                                                                                                             |
+
+## Historical Checklist: 30 November 2026
+
+| Milestone                | Status                                              | Evidence                                                                                                                                                                                                                   | Next action and owner                                                                                                                    |
+| ------------------------ | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Security decisions       | In progress                                         | #22 owner-led CSRF/cookie source decisions stand. [Current #37 audit and tooling boundary](DEPENDENCY_REMEDIATION.md#30-november-2026-decision-before-expiry): zero production findings, one moderate development finding. | Eden: stop affected tooling at 2 Dec expiry absent a verified fix or explicit new decision; verify real ingress/cookie behavior on host. |
+| Coherent integration     | Awaiting #43 approval                               | [Current head, base, checks and local #44/#45 rehearsal](RELEASE_INTEGRATION.md#current-release-and-review-gate).                                                                                                          | Eden: approve only the reviewed revision, before tooling expiry or after remediation.                                                    |
+| Published images         | Completed for #37                                   | [Two digest-pinned images and runtime verification](https://github.com/EdenCirakoglu/Client-Tracker/pull/37#issuecomment-7278890674).                                                                                      | Maintainer: repeat for actual main after each approved merge.                                                                            |
+| Private installation     | Awaiting an agreed customer-hosted pilot            | [Installation acceptance](PRIVATE_STAGING.md#current-funding-boundary). No personal paid provisioning, customer restore, or human accessibility acceptance.                                                                | Customer and Eden: agree budget, access and recovery owner; exercise the runbook together.                                               |
+| Enquiries and fulfilment | Quote route tested; site pending publication review | [Offer and exclusions](SERVICES.md), [draft costing](product-hunt/QUOTE_WORKSHEET.md). Fictional sender test reached the designated mailbox. No purchase or demand evidenced.                                              | Eden: review the static quote page for publication; agree feasibility, terms and scope before accepting money.                           |
+
+## Historical November 15 Portal Evidence
+
+Updated 2026-11-15: portal-wide Meridian is a separate, unmerged increment in
+[draft PR #43](https://github.com/EdenCirakoglu/Client-Tracker/pull/43), based on
+#37 with #36's later CI isolation fix preserved. It carries the identity into the
+shared shell, three role dashboards and operational/account routes. The new
+personal workflow queue preserves separate ticket, delivery and acceptance facts.
+[Current portal evidence and preview](MERIDIAN_PORTAL.md) and the
+[complete route checklist](MERIDIAN_PORTAL_ROUTES.md) supersede neither the
+historical #37 captures nor published-release evidence below.
+
+The [November 15 composition follow-up](MERIDIAN_COMPOSITION_REVIEW.md) replaces
+dashboard column wrappers with direct role regions, adds shared tonal surface
+variants and tightens real ticket review. Owner fidelity acceptance is still
+pending; engineering visual checks are not that acceptance. Its current source
+checkpoint is `31fde615b722edfc4f1561ceee264af364ecff65`; final-head CI and capture
+provenance remain linked from the draft PR. Next action: inspect the same-data
+Admin and Client ticket comparisons, then review all role/mobile states. Owner:
+maintainer for verification, repository owner for acceptance. No merge is requested.
+
+| Portal task                   | Status / evidence                                                                                                                                          | Next action                                                                                                                                     | Owner              |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| Full-portal Meridian          | Implemented; role hierarchy, selected-client setup and named-reviewer feedback in #43                                                                      | Review final-head CI, matched captures and route checklist                                                                                      | Maintainer + owner |
+| Specification fidelity        | [Visual reconciliation](MERIDIAN_SPEC_RECONCILIATION.md): 232/72 shell, compact setup, 12-column task grid, genuine typography and shared reading surfaces | Review matching dashboard/ticket captures and final-head checks; keep unimplemented product capabilities explicitly deferred                    | Maintainer + owner |
+| Integration sequence          | #43 remains stacked on #37; no merge or automatic publication requested                                                                                    | After separately approved parent merges, retarget and revalidate against actual main; verify every resulting image by digest without rebuilding | Maintainer         |
+| Security and human acceptance | Inherited CSRF/cookie decision and development-tool risks remain open; human screen-reader walkthrough pending                                             | Independent security review and actual human acceptance; do not infer either from automated UI checks                                           | Owner + reviewers  |
+
+Meridian ticket review is a separate, unmerged increment in
+[PR #37](https://github.com/EdenCirakoglu/Client-Tracker/pull/37), stacked on #36.
+[Revision-specific evidence, preview and manual checks](MERIDIAN_REVIEW.md) cover
+the real Revision River, word diff and exact-revision approval. No API/schema,
+published release or security-policy change is implied. Preserve the earlier
+release results below; retarget and revalidate only after approved parent merges.
+
+Updated 2026-11-10. Main is `cfec6e71a51975e224a2cee9ddda2238183b8b31`
 after #20 and #31 merged. Its main CI, both publications and a **new**
 digest-pinned registry rehearsal passed. PR #22 now targets main and has been reconciled; it remains draft and unmerged.
 The [review handoff](PR22_INTEGRATION.md) separates normal PR CI from the unresolved
 CodeQL policy gate.
 Historical results below keep their original revisions.
 
+First-customer guidance is a separate candidate on
+`feature/first-customer-guidance`, based on #34's
+`a6a343cb9f9d278dadf9377f26d6b96d2dd90eb9`. It adds selected-client setup,
+role-specific Start here guidance and next-actor explanations without a schema
+change. [Current evidence and claims](FIRST_CUSTOMER_READINESS.md),
+[reopenable user guide](FIRST_CUSTOMER_GUIDE.md),
+[human task card](FIRST_CUSTOMER_TASK_CARD.md) and
+[private staging/operator checklist](PRIVATE_STAGING.md) distinguish implementation,
+local fixtures, hosted checks and outstanding acceptance. Do not merge this stack
+into a parent feature branch; after each separately approved parent merge, retarget
+and revalidate the next PR against actual main.
+
+Draft [PR #35](https://github.com/EdenCirakoglu/Client-Tracker/pull/35) is the review
+surface. Hosted checkpoint `012fd5910814fa9aedfce8e671d28a577b3ce876` passed
+[CI 42859148417](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/42859148417).
+Local fixture corrections then passed all 18 combined browser scenarios; the PR
+handoff records the final head and fresh CI. No missing CodeQL analysis or independent
+Cloudflare check is represented as a successful security/release gate.
+
+Branding follow-up: draft [PR #34](https://github.com/EdenCirakoglu/Client-Tracker/pull/34)
+is based on verified #22 head `9e25bc27d73ae1756c8fc185223704417de8642b`.
+The [v3 identity, fictional walkthrough and Product Hunt draft pack](product-hunt/README.md)
+are review-only 0.2.0 preview materials. Owner review, #22 security disposition,
+human accessibility and real visitor-path acceptance are outstanding. Retarget
+#34 only after #22 is independently cleared and merged; do not merge the stack
+into the product branch. No contact, checkout or public launch is activated.
+
 | Task                           | Status / evidence                                                                                                                                                                               | Next action                                                                                                                        | Owner                          |
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
 | Published maintenance release  | [Exact cfec6e71 evidence](RELEASE_CFEC6E71.md): pulled images, migrations, login, ticket/comments, two-organisation denial, DB outage/recovery, recreation persistence and logout replay passed | Preserve evidence; do not attribute it to the product candidate                                                                    | Maintainer                     |
 | Product integration            | #22 retargeted to main; security/tsup fixes and migration 0007 retained                                                                                                                         | Final-head normal PR CI, audits and CodeQL policy; independent [CSRF review](CSRF_REVIEW.md)                                       | Maintainer + security reviewer |
 | Private five-minute demo       | [Runnable private shipment demo](PRIVATE_DEMO.md); existing workflow, not a new approval system                                                                                                 | Review the printed ticket; client changes persist independently of scope, release and resolution                                   | Maintainer                     |
+| Selected-client guidance       | Implemented on the #34-dependent candidate; scoped API/role guide/customer journey tests in [current evidence](FIRST_CUSTOMER_READINESS.md)                                                     | Review candidate CI and actual screenshots, then independent first-visit tasks; no parent merge inferred                           | Maintainer + owner             |
 | Remaining dependency decisions | Kit/esbuild and minimatch findings remain visible; November 4 Kit deadline expired without approval                                                                                             | Review supported remedies or make an explicit time-limited decision; no acceptance inferred from clean production audit            | Repository owner               |
 | Each future approved merge     | None authorized in this run; automatic image publication follows successful main push CI                                                                                                        | Verify exact main SHA CI, both publications and digest-pinned runtime **without rebuilding**, after each separately approved merge | Release maintainer             |
+| Meridian ticket review         | [PR #37 and exact evidence](MERIDIAN_REVIEW.md): local 205 API / 34 helper / 3 focused browser tests, production build and native zoom passed                                                   | Review the ticket-first design and final-head hosted CI; preserve parent dependency and security gates                             | Maintainer + owner             |
 | Human accessibility            | Automated checks are not a human screen-reader walkthrough                                                                                                                                      | Assign reviewer; record actual speech, versions and issues                                                                         | Accessibility reviewer         |
 | Real staging                   | Not accepted; local captured email and certificates are fixtures only                                                                                                                           | Trusted HTTPS/renewal, SMTP, encrypted off-host restore, real alerts/monitoring, recovery owner and RTO/RPO                        | Customer operator              |
 | Installation offer and pilot   | [Offer and pilot materials](FIRST_CUSTOMER_PILOT.md) prepared, not approved or purchased                                                                                                        | Approve terms/capacity and genuine booking/checkout; separately authorize pilot contact                                            | Repository owner               |
