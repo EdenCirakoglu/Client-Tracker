@@ -50,6 +50,8 @@ export STATE_DIR=/etc/clientops/deployment
 export CONFIG="$STATE_DIR/releases/$RELEASE_SHA/compose.json"
 umask 077
 node scripts/deploy.mjs prepare --env=/etc/clientops/production.env --config="$CONFIG" --project=clientops-production --revision="$RELEASE_SHA"
+# Before proceeding, compare BOTH printed digests with the release receipt.
+# Stop on mismatch. Do not share the rendered configuration or its secrets.
 dc() { docker compose -p clientops-production -f "$CONFIG" "$@"; }
 # First repository setup ONLY. Existing repositories must not be re-initialised.
 dc run --rm --no-deps operations init

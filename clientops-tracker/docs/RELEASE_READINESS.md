@@ -1,12 +1,17 @@
 # Release Readiness Evidence
 
-## Current Published Maintenance Baseline
+## Published Release
+
+Use the [published image receipt](RELEASE_INTEGRATION.md#published-image-receipt)
+and [installation and acceptance guide](INSTALLATION_GUIDE.md). The dated
+records below are historical. They do not establish customer-host acceptance.
+
+## Historical PR #31 Baseline
 
 PR #31 is now merged as `cfec6e71a51975e224a2cee9ddda2238183b8b31`.
 Its exact-main CI, both publication jobs and fresh digest-pinned local runtime
-checks passed on November 8. See [current release evidence](RELEASE_CFEC6E71.md).
-PR #22 remains unmerged and now targets main; source and security-policy review
-remain separate from the published maintenance-image results.
+checks passed on November 8. See [the November receipt](RELEASE_CFEC6E71.md).
+PR #22 had not merged at that checkpoint. Its product work shipped later.
 
 ### Historical PR #20 Baseline
 
