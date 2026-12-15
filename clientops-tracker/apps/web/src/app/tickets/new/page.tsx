@@ -1,14 +1,15 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useAuth } from '../../../lib/auth';
 import { Send } from 'lucide-react';
 
 import { ProtectedPage } from '../../../components/app-shell';
 import { PageHeader } from '../../../components/page-header';
 import { titleCase } from '../../../lib/format';
 import { Button } from '../../../components/ui/button';
-import { Card, CardHeader } from '../../../components/ui/card';
 import { FieldLabel, Input, Select, Textarea } from '../../../components/ui/input';
 import { ErrorState, LoadingState } from '../../../components/ui/states';
 import { api } from '../../../lib/api';
@@ -16,8 +17,10 @@ import { ticketCategories, ticketPriorities } from '../../../lib/options';
 import type { TicketCategory, TicketPriority } from '../../../lib/types';
 import { useApiData } from '../../../lib/use-api-data';
 
-export default function NewTicketPage() {
+function NewTicket() {
   const router = useRouter();
+  const selectedProject = useSearchParams().get('projectId') ?? '';
+  const { user } = useAuth();
   const projectsState = useApiData(() => api.projects(), []);
   const [projectId, setProjectId] = useState('');
   const [title, setTitle] = useState('');
@@ -26,11 +29,17 @@ export default function NewTicketPage() {
   const [priority, setPriority] = useState<TicketPriority>('MEDIUM');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const submitting = useRef(false);
 
   const projects = useMemo(() => projectsState.data ?? [], [projectsState.data]);
+  useEffect(() => {
+    if (projects.some((project) => project.id === selectedProject)) setProjectId(selectedProject);
+  }, [projects, selectedProject]);
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
+    if (submitting.current) return;
+    submitting.current = true;
     setSaving(true);
     setError(null);
 
@@ -47,6 +56,7 @@ export default function NewTicketPage() {
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Ticket could not be created.');
     } finally {
+      submitting.current = false;
       setSaving(false);
     }
   }
@@ -57,19 +67,44 @@ export default function NewTicketPage() {
         description="Tell us what happened and which project needs attention."
         title="Create ticket"
       />
+      {!projectsState.loading && !projectsState.error && projects.length === 0 ? (
+        <section
+          className="mb-5 max-w-3xl border-l-2 border-brand-600 pl-4"
+          aria-label="Project needed"
+        >
+          <h2 className="text-base font-semibold">
+            A project is needed before you can submit a request
+          </h2>
+          <p className="mt-2 text-sm text-muted">
+            {user?.role === 'ADMIN'
+              ? 'Create a project for the right client first, then return to this request.'
+              : 'Your agency administrator needs to create a project for your organisation. You cannot submit this form yet.'}
+          </p>
+          <Link
+            className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-700 underline"
+            href={user?.role === 'ADMIN' ? '/projects#project-form' : '/guide'}
+          >
+            {user?.role === 'ADMIN' ? 'Create project' : 'Read the request guide'}
+          </Link>
+        </section>
+      ) : null}
 
-      <div className="max-w-3xl">
-        <Card>
-          <CardHeader title="Ticket details" />
-          <form className="space-y-4 p-5" onSubmit={handleSubmit}>
-            {projectsState.loading ? <LoadingState label="Loading projects..." /> : null}
-            {projectsState.error ? (
-              <ErrorState message={projectsState.error} onRetry={projectsState.reload} />
-            ) : null}
+      <section className="portal-section max-w-3xl" aria-labelledby="ticket-details-title">
+        <h2 id="ticket-details-title" className="portal-section-title mb-4">
+          Ticket details
+        </h2>
+        <form className="portal-form space-y-6" onSubmit={handleSubmit}>
+          {projectsState.loading ? <LoadingState label="Loading projects..." /> : null}
+          {projectsState.error ? (
+            <ErrorState message={projectsState.error} onRetry={projectsState.reload} />
+          ) : null}
+          <fieldset disabled={saving} className="min-w-0 space-y-4">
+            <legend className="mb-3">Project and request</legend>
             <div>
               <FieldLabel htmlFor="new-project">Project</FieldLabel>
               <Select
                 id="new-project"
+                disabled={projectsState.loading || !!projectsState.error || projects.length === 0}
                 onChange={(event) => setProjectId(event.target.value)}
                 required
                 value={projectId}
@@ -95,12 +130,16 @@ export default function NewTicketPage() {
               <FieldLabel htmlFor="new-description">Description</FieldLabel>
               <Textarea
                 id="new-description"
+                rows={6}
                 onChange={(event) => setDescription(event.target.value)}
                 required
                 value={description}
               />
             </div>
-            <div className="grid gap-4 md:grid-cols-2">
+          </fieldset>
+          <fieldset disabled={saving} className="min-w-0 border-t border-border pt-4">
+            <legend className="pr-3">Classification</legend>
+            <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <FieldLabel htmlFor="new-category">Category</FieldLabel>
                 <Select
@@ -130,23 +169,39 @@ export default function NewTicketPage() {
                 </Select>
               </div>
             </div>
-            {error ? (
-              <p role="alert" className="text-sm text-red-700">
-                {error}
-              </p>
-            ) : null}
-            {!projectsState.loading && !projectsState.error && projects.length === 0 ? (
-              <p role="status" className="text-sm text-muted">
-                No projects are available. Contact your account manager to get started.
-              </p>
-            ) : null}
-            <Button disabled={saving || projects.length === 0} type="submit">
+          </fieldset>
+          {error ? (
+            <p role="alert" className="break-words text-sm text-red-700">
+              {error}
+            </p>
+          ) : null}
+          <div className="flex flex-wrap items-center gap-4 border-t border-border pt-4">
+            <Button
+              disabled={
+                saving || projectsState.loading || !!projectsState.error || projects.length === 0
+              }
+              type="submit"
+            >
               <Send className="h-4 w-4" />
               {saving ? 'Creating ticket...' : 'Create ticket'}
             </Button>
-          </form>
-        </Card>
-      </div>
+            <Link
+              href="/tickets"
+              className="inline-flex min-h-11 items-center text-sm text-brand-700"
+            >
+              Cancel
+            </Link>
+          </div>
+        </form>
+      </section>
     </ProtectedPage>
+  );
+}
+
+export default function NewTicketPage() {
+  return (
+    <Suspense fallback={<LoadingState />}>
+      <NewTicket />
+    </Suspense>
   );
 }
