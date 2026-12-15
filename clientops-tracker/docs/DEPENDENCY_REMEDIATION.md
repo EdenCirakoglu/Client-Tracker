@@ -1,8 +1,24 @@
 # Dependency Remediation: Milestone 1B
 
+## Post-launch audit
+
+15 December 2026: production pnpm audit found no known package advisories at
+`2650a9a`. The **full** audit found two development-only advisories. The
+maintenance lockfile resolves both within existing parent ranges, without an
+override or exception. Fresh frozen installation and both audits passed locally.
+
+| Path on released main                                           | Exposure                                                                                                | Reviewed resolution          |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| ESLint 9.39.4 → cross-spawn 7.1.0                               | [High: Windows command handling](https://github.com/advisories/GHSA-w3gc-668g-rf8f), not a portal route | 7.1.2 (fixed from 7.1.1)     |
+| typescript-eslint → typescript-estree 8.73.0 → minimatch 11.0.9 | [Low: matcher cache accounting](https://github.com/advisories/GHSA-3924-r96c-gp9w), lint inputs         | 11.0.13 (fixed from 11.0.10) |
+
+Maintainer: verify the full audit again after integration. Keep development tools
+off customer hosts and out of privileged workflows with untrusted inputs.
+No result here covers OS packages, provider configuration or application logic.
+
 ## Released replacement for the expired Kit tooling exception
 
-Use a new checkout and frozen install of [verified main `2f20fb7`](https://github.com/EdenCirakoglu/Client-Tracker/pull/44#issuecomment-7410788726). On 4 December its fresh installation passed the direct and wrapped policy tests, historical comparison and fresh SQL generation. Full and production package audits reported no known findings; neither that audit nor the local fixture is a security assessment of a customer's host.
+The [#44 receipt](https://github.com/EdenCirakoglu/Client-Tracker/pull/44#issuecomment-7410788726) records the original 4 December checks. Use a clean frozen install of the selected release, not that historical checkout. The old exception expired and has not been renewed.
 
 Release `1a18a5a` and the original #44 candidate `5e23cbb` still contain the legacy esbuild loader. **Stop affected tooling on those installations at 2026-12-02 00:00 UTC.** There is no renewal. Committed SQL migrations are independent of Kit.
 
