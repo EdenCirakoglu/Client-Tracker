@@ -4,6 +4,11 @@ Public deployment is a separate operator-controlled step. No public server, doma
 or trusted TLS certificate is claimed by this document. See
 [release evidence](RELEASE_READINESS.md) for checks actually performed.
 
+For a customer installation, start with [private staging](PRIVATE_STAGING.md#one-operator-checklist).
+The commands below for local development, demo users and disposable data are not an
+installation procedure. Use [operator controls](OPERATOR_CONTROLS.md#first-setup-and-updates)
+for upgrades and recovery. Do not switch a populated database to an arbitrary old image.
+
 ## Paths and Addresses
 
 The Git root contains `.github/workflows/`; the workspace is `clientops-tracker/`.
