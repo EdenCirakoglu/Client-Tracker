@@ -1,8 +1,91 @@
 # Release Integration Decisions
 
+## Published image receipt
+
+15 December 2026: released main `2650a9a21e9b6d5d15e6425cc5a27b90a8ee615c` (#50).
+#45 shipped the registry verifier and staging preflight. #50 changed only the root
+README but produced new images. Use this pair together, not the earlier #44 pair.
+[Main CI](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/47828498022),
+[CodeQL analysis](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/47828497481)
+and [both image publications](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/47831639905)
+passed. See the [full dependency audit](DEPENDENCY_REMEDIATION.md#post-launch-audit)
+before using development tools. No hosted customer installation is claimed.
+
+```bash
+# Run from clientops-tracker/ in a clean checkout of the release, with Docker and Node 24.
+export VERIFY_RELEASE_SHA=2650a9a21e9b6d5d15e6425cc5a27b90a8ee615c
+export VERIFY_API_DIGEST=sha256:6bd4aa1c919211421cfe60931948bf16801da9f414990ee793467bc1ed545a36
+export VERIFY_WEB_DIGEST=sha256:8fa1aca5e22da011b66fcb78086700fb17849a38a2cb57c40177a40eda8a3483
+test "$(git rev-parse HEAD)" = "$VERIFY_RELEASE_SHA" || exit 1
+# Use a new instance, unused local port and unused private subnet per run.
+RELEASE_INSTANCE=dec15tls RELEASE_HTTPS_PORT=18644 RELEASE_SUBNET=10.241.184.0/24 \
+  RELEASE_HTTPS_TRANSPORT=container node scripts/verify-registry-release.mjs \
+  "$VERIFY_RELEASE_SHA" "$VERIFY_API_DIGEST" "$VERIFY_WEB_DIGEST"
+```
+
+Both GHCR index digests were pulled without application builds. Both OCI labels
+matched. Nine checks passed including migrations, CSRF, production cookie flags,
+tenant denial, captured mail, database outage/recovery, decision history across
+container recreation, twelve-table fingerprint and logout replay. The first host
+TLS attempt could not verify the local certificate. A fresh instance using the
+verifier's in-container HTTPS client trusted the generated fixture CA, not public TLS.
+SHA-256 of the successful local `verification.json`:
+`7fe9f5b5d4d2b99c9f9253e9c148d5db90803580bb897cd28e4480fbdd7c08df`.
+
+### Extended local rehearsal
+
+The following uses the **maintenance test harness**, not scripts shipped in #50.
+Keep the target image variables above. Use a separate clean harness checkout
+with Node 24, pnpm 9.15.4, Git, OpenSSL, Compose v2 and Chrome. The second
+fixture is empty before bootstrap. All data, SMTP and webhooks are local.
+Never use this procedure to provision a real installation.
+
+```bash
+pnpm install --frozen-lockfile
+export VERIFY_INSTANCE=dec15a VERIFY_DEMO_SUBNET=10.241.185.0/24 VERIFY_ACCOUNTS_SUBNET=10.241.186.0/24
+export VERIFY_URL=https://localhost:8443 VERIFY_PROJECT=clientops-hardening-run-$VERIFY_INSTANCE
+export ACCOUNT_SETUP_URL=https://localhost:8444 ACCOUNT_MAIL_URL=http://localhost:8026
+export E2E_ALLOW_DISPOSABLE_DEMO=true BROWSER_CHANNEL=chrome
+node scripts/hardening-stack.mjs start
+node scripts/verify-database-roles.mjs
+pnpm test:e2e --grep-invert 'login-intro.spec.ts|meridian-review.spec.ts|meridian-portal.spec.ts|portal-routes.spec.ts'
+node scripts/verify-ui-acceptance.mjs
+node scripts/verify-operations.mjs
+node scripts/verify-controls.mjs
+VERIFY_DISPOSABLE_SUBNET=10.241.187.0/24 node scripts/verify-restore.mjs
+VERIFY_DISPOSABLE_SUBNET=10.241.188.0/24 node scripts/verify-deployment.mjs
+node scripts/hardening-stack.mjs stop
+```
+
+Use separate new instances and free subnets for the other three CI groups.
+For each: `start --review`, set VERIFY_URL to https://localhost:8462 and
+WORKFLOW_MAIL_URL to http://localhost:8042, run the corresponding Playwright
+files in [CI](../../.github/workflows/ci.yml), then `stop --review`. A stop
+preserves volumes. Keep reports, dumps, generated certificates and private
+Compose files out of Git. The raw local Playwright reports contain personal
+paths and were not uploaded. Harness work was in progress during these local
+runs, so these results describe the digest pair, not clean CI on a later PR.
+
+| Test        | Observed locally, not an SLA                                                                                                                                                                                                                                                                                                      |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chrome      | 18 core, 14 intro/review, 3 dashboards, 10 routes. No skips, unexpected or flaky results. Keyboard, axe and native 200% checks passed.                                                                                                                                                                                            |
+| Fresh setup | 69.83 s for both fixtures together with cached application images. Separate empty-schema deploy apply: 25.863 s. First administrator, named reviewers and two client outcomes exercised.                                                                                                                                          |
+| Recovery    | PostgreSQL pause: readiness 503 in 766 ms, authenticated 503 in 6.013 s, liveness 200. SMTP outage, restart, worker coordination, stale links and six local operator alerts verified.                                                                                                                                             |
+| Backup      | Local encrypted restic backup/readback 7.235 s. Separate restore to healthy services 31.684 s. Twelve business tables, accepted delivery export, revocation, login and tenant checks passed. Writes after dump start are outside the snapshot.                                                                                    |
+| Upgrade     | Populated legacy data survived migration without reseeding. Rehearsed 7eba339 owner-role conversion on a copy. Restricted update 64.372 s. Deliberate bad migration and startup stopped writers and blocked until reviewed recovery. Whole deployment exercise 479.15 s, including private-CA renewal and failed reload handling. |
+
+These are separate measurements, not additive labour or total installation time.
+Docker's exhausted default subnet pool and a reserved host port required manual
+fixture selection. No separate troubleshooting labour measurement was taken.
+The legacy rollback drill ran only in a disposable recovery environment with
+account operations paused. It is **not** a recommended current rollback target.
+Follow [operator safeguards](OPERATOR_CONTROLS.md#restore-and-rollback).
+Every new merge requires exact-main CI, security review, publication and a new
+digest receipt before proceeding.
+
 ## Verified release: 4 December 2026
 
-Use main `2f20fb75d4125ecbe7e440a13977570b379757f8` for installation scoping. Its tree matches the approved #44 head `47b8d9fd9cd53ae60e5a60b191ec81ad129037df`. [Main CI](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/47323621562), [main CodeQL analyses](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/47323619087) and [both publications](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/47326033506) passed. The [release receipt](https://github.com/EdenCirakoglu/Client-Tracker/pull/44#issuecomment-7410788726) records the separate PR policy result, exact reproduction inputs, two report checksums and the distinction between local and customer-host verification.
+Historical main `2f20fb75d4125ecbe7e440a13977570b379757f8` matched the approved #44 head `47b8d9fd9cd53ae60e5a60b191ec81ad129037df`. [Main CI](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/47323621562), [main CodeQL analyses](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/47323619087) and [both publications](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/47326033506) passed. The [release receipt](https://github.com/EdenCirakoglu/Client-Tracker/pull/44#issuecomment-7410788726) records the separate PR policy result, exact reproduction inputs, two report checksums and the distinction between local and customer-host verification.
 
 | Published image                          | Verified index digest                                                     |
 | ---------------------------------------- | ------------------------------------------------------------------------- |

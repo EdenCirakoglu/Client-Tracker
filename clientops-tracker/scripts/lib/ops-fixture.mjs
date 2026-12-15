@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { request } from '@playwright/test';
 import { readMailboxJson } from './mailbox-read.mjs';
+import { fixtureImages, fixtureName, networkArgs } from './verification-instance.mjs';
 
 export const local = process.argv.includes('--ops');
 export const followup = process.argv.includes('--followup');
@@ -10,7 +11,7 @@ export const privateDemo = process.argv.includes('--private-demo');
 export const launch = process.argv.includes('--launch');
 export const review = process.argv.includes('--review');
 export const published = process.argv.includes('--published=7eba339');
-export const project = privateDemo
+const projectBase = privateDemo
   ? 'clientops-private-demo'
   : launch
     ? 'clientops-launch-demo'
@@ -25,6 +26,7 @@ export const project = privateDemo
             : local
               ? 'clientops-ops'
               : 'clientops-hardening';
+export const project = fixtureName(projectBase);
 export const database = privateDemo
   ? 'clientops_private_demo'
   : launch
@@ -82,8 +84,7 @@ export const environment = {
         RUNTIME_DATABASE_URL: `postgresql://clientops_runtime:${keys.runtime}@postgres:5432/${database}`,
       }
     : {}),
-  HARDENING_API_IMAGE: `${project}-api:local`,
-  HARDENING_WEB_IMAGE: `${project}-web:local`,
+  ...fixtureImages(project),
   SESSION_SECRET: keys.session,
   MAIL_ENCRYPTION_KEY: keys.mail,
   DEMO_MODE: 'true',
@@ -116,6 +117,7 @@ export const compose = (args, options) =>
           '.env.hardening.example',
           '-f',
           'docker-compose.hardening.yml',
+          ...networkArgs(project),
           ...args,
         ],
     options,

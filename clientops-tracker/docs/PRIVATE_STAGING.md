@@ -5,8 +5,8 @@
 Use this handoff for scoping, not as authorization to buy, deploy or take a deposit. The first offer is one installation and handover on an agency's own accounts. The operator and customer must agree a private host, access window, named recovery owner, RTO/RPO, sender and test recipients, backup destination and independent key escrow before scheduling. Keep the worksheet, keys, inbox and rendered Compose configuration outside Git and this packet.
 
 1. Review the [scope, exclusions and support](SERVICES.md) and [operator controls](OPERATOR_CONTROLS.md). Record cost approval and who owns hosting, ongoing operations and revocation.
-2. Select the [verified #44 release and both digests](RELEASE_INTEGRATION.md#verified-release-4-december-2026), main `2f20fb75d4125ecbe7e440a13977570b379757f8`. Pull by digest and inspect `org.opencontainers.image.revision` on **both**. A static demo, passing PR, or mutable tag is not an installation receipt. No customer-host verification has taken place.
-3. Use the clean release checkout and its documented deployment runner. The additional staging preflight in #45 is **not** in #44: do not copy candidate scripts into a checkout whose cleanliness the runner verifies. For the full #45 procedure below, first release #45 separately and verify its resulting CI, publications, labels and digest-only fixture. Until then this packet is for review.
+2. Use the [release SHA and both image digests](RELEASE_INTEGRATION.md#published-image-receipt). Check the revision label on each image. Retain the exact configuration and evidence privately. No customer-host verification has taken place.
+3. The staging preflight shipped in #45. Use the clean release checkout for both preflight and the deployment runner. Follow [the operator checklist](#one-operator-checklist) below. Never copy a PR's scripts into the deployment checkout.
 4. Use an isolated host/project and private ingress; no public DB/API ports or demo access. Confirm trusted HTTPS and renewal, restricted roles, actual invitation/decision receipt, denied cross-organisation access and an operator-observed alert. Restore an encrypted off-host backup into a different instance and verify the same recorded decision and relationships. Record timing and the customer/operator sign-off. A rollback needs compatible writers and schema, or a tested restore/repair-forward path.
 5. Handover includes revocation instructions, the recovery owner and the agreed support window. Neither DNS for the public quote page nor availability of checkout is an installation test.
 
@@ -191,7 +191,8 @@ and historical fixture TLS are not real-service or independent security approval
    ```bash
    sudo -i # Open a root shell on the dedicated staging host; run the remaining commands there.
    set -eu
-   export RELEASE_SHA=OWNER_APPROVED_FULL_MAIN_SHA
+   # Only after checking the selected revision against the current receipt and agreeing the window.
+   export RELEASE_SHA=2650a9a21e9b6d5d15e6425cc5a27b90a8ee615c
    git clone https://github.com/EdenCirakoglu/Client-Tracker.git /opt/clientops-staging
    cd /opt/clientops-staging
    git checkout --detach "$RELEASE_SHA"
@@ -229,6 +230,7 @@ and historical fixture TLS are not real-service or independent security approval
    export CONFIG="$STATE_DIR/releases/$RELEASE_SHA/compose.json"
    umask 077
    node scripts/deploy.mjs prepare --env=/etc/clientops-staging/staging.env --config="$CONFIG" --project="$PROJECT" --revision="$RELEASE_SHA"
+   # Stop if prepare printed different API/web digests from the reviewed receipt.
    node scripts/staging-preflight.mjs --config="$CONFIG" --revision="$RELEASE_SHA" --mode=install
    dc() { docker compose -p "$PROJECT" -f "$CONFIG" "$@"; }
    dc run --rm --no-deps operations init # NEW backup repository only
@@ -243,15 +245,15 @@ and historical fixture TLS are not real-service or independent security approval
    never API credentials. Bootstrap only a new installation using the private
    interactive command in OPERATOR_CONTROLS; never seed production/staging.
 
-   The new preflight is read-only and does not invoke Docker, email or network
+   The preflight is read-only and does not invoke Docker, email or network
    services. It checks the rendered production-mode contract, fixed staging
    identity, digest pins, loopback-only gateway, independent role credentials,
    private volumes and off-host backup prefix. It rejects placeholders; it does
    not prove secret entropy, firewall rules, image provenance or TLS validity.
    Existing `deploy apply` still checks actual image labels and readiness. Keep
    the rendered JSON private: it contains secrets. Use `--mode=update` on updates.
-   These commands require a released revision containing this preflight. Verified
-   #44 contains Meridian but not the #45 preflight; do not skip or fabricate that step.
+   Stop if the selected release lacks the preflight. Never reuse a development
+   checkout, a different project's deployment state or production backup prefix.
 
 7. **Verify restriction and the three jobs.** Inspect `docker ps`/`ss -lntp` on the
    host; only loopback proxy ports and approved SSH should be bound. From an
