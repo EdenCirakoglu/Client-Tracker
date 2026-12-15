@@ -23,7 +23,9 @@ import { enqueueWorkflowMail } from './mail-payload';
 
 export const publishSummaryBody = z
   .object({ recipientIds: z.array(z.string().uuid()).max(50).default([]) })
-  .strict();
+  .strict()
+  // Express 5 leaves an absent body undefined. Publishing without notices remains explicit.
+  .default({ recipientIds: [] });
 
 export async function summaryRecipients(user: AuthenticatedUser, id: string) {
   requireInternal(user);

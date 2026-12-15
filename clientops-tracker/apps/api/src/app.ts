@@ -25,6 +25,8 @@ export function createApp() {
   const corsOrigin = [env.APP_ORIGIN, ...(env.API_ORIGIN ? [env.API_ORIGIN] : [])];
 
   app.disable('x-powered-by');
+  // Keep the Express 4 query contract: nested filters reach schema validation as objects.
+  app.set('query parser', 'extended');
   app.set('trust proxy', Number(env.TRUST_PROXY));
   app.use(helmet());
   app.use(cors({ origin: corsOrigin, credentials: true }));
