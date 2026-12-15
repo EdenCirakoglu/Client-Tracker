@@ -1,6 +1,136 @@
 # Dependency Remediation: Milestone 1B
 
-## Current Integration Review: 2026-11-06
+## Released replacement for the expired Kit tooling exception
+
+Use a new checkout and frozen install of [verified main `2f20fb7`](https://github.com/EdenCirakoglu/Client-Tracker/pull/44#issuecomment-7410788726). On 4 December its fresh installation passed the direct and wrapped policy tests, historical comparison and fresh SQL generation. Full and production package audits reported no known findings; neither that audit nor the local fixture is a security assessment of a customer's host.
+
+Release `1a18a5a` and the original #44 candidate `5e23cbb` still contain the legacy esbuild loader. **Stop affected tooling on those installations at 2026-12-02 00:00 UTC.** There is no renewal. Committed SQL migrations are independent of Kit.
+
+The replacement candidate pins stable Kit 0.31.11 and uses a pnpm 9 parent-specific dependency removal, not an esbuild major-version substitution. The [published Kit manifest](https://registry.npmjs.org/drizzle-kit/0.31.11) declares both tsx and the [deprecated loader](https://registry.npmjs.org/@esbuild-kit%2fesm-loader/2.6.5); its shipped application code uses tsx and has no import of the legacy loader. The frozen graph omits that unused edge and its vulnerable esbuild 0.18.20 package. This is a project packaging change, not a claim of an upstream Kit fix.
+
+Only a clean, frozen workspace installation with the committed Kit pin and pnpm patch is supported. Do not carry node_modules forward or substitute a global, downloaded or unpatched CLI. The workspace wrapper and installed CLI entry both use the package's own policy: generation requires Kit 0.31.11, esbuild 0.25.12 directly and 0.28.2 via tsx, with neither legacy loader package resolvable. The installed entry rejects Studio and non-generation commands before dispatch. This does not restrict unrelated binaries installed outside the project. Both Docker builds use the same patch; changing Kit requires reviewing its pin, patch, graph and generation checks together. Tests call the direct entry against stale package metadata and also check unchanged historical snapshots and fresh SQL generation.
+
+Reproduce from a clean workspace: `pnpm install --frozen-lockfile`, `pnpm audit`, `pnpm audit --prod`, `node --test scripts/tests/drizzle-tooling-policy.test.mjs`, and `node scripts/check-migration-generation.mjs`. No Studio, database credentials or reseeding are needed. Eden owns removal of the scoped override when a supported stable Kit drops the loader; review the graph, patch and generation results together on every tooling change.
+
+## Historical recheck before the Kit replacement: 1 December 2026
+
+On released `1a18a5a`, `pnpm audit --prod` returned zero across 180 dependencies. Full audit returned critical [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) and moderate [GHSA-67mh-4wv8-2f99](https://github.com/advisories/GHSA-67mh-4wv8-2f99). The separate [Dependabot job](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/46666774178) stopped at 7.0.6 versus a 7.1.0 fix. The critical path is the workspace's ESLint 9.39.4 devDependency, including its peer consumers. Its declared `^7.0.6` accepts 7.1.0. Candidate #44 updates only that lock entry/edge, without overrides. A frozen installation, installed ESLint resolution, trusted child invocation and lint passed. Production audit remains zero; full audit now reports only the moderate esbuild issue. These are candidate results, not a change to released bytes.
+
+Stable Kit 0.31.11 still uses the legacy loader. Stop affected generation at **2026-12-02 00:00 UTC**. Studio is outside the exception. Do not bypass the release check, waive new findings or renew automatically. Runtime ORM migrations of committed SQL and digest verification do not use Kit. The candidate guard is not yet released to main.
+
+Review [#47](https://github.com/EdenCirakoglu/Client-Tracker/pull/47/files) independently. Upstream [8.7.2 and 8.7.5 security changes](https://express-rate-limit.mintlify.app/reference/changelog) address counter handling with skip options and inherited configuration properties. The API uses a server-defined limiter with neither skip option. The proposal updates the runtime package, ip-address and a separate optional semver lock edge. Its earlier application checks passed but policy was neutral. Reconcile the lock against the actual release, check the authentication limit and secure proxy behavior and require applicable fresh CI and policy before a separate merge decision.
+
+## Release decision: 2026-11-20
+
+The candidate's November 19 Next.js advisories GHSA-7qx7-33qx-rqx2,
+GHSA-f3mh-rxg3-f5g2 and GHSA-pc58-hwjq-p385 required a runtime patch.
+Next and its ESLint plugin now use the 15.5.29 patch line; the existing
+PostCSS override follows that parent. TypeScript ESLint 8.73.0 now supports
+patched minimatch 11 directly: GHSA-g3hv-75wg-m249 needs no exception.
+Frozen install and lint passed; production audit returned zero and full audit
+still reports the following moderate advisory.
+
+**Time-limited exception, owner Eden, expires 2 December 2026, no automatic
+renewal:** GHSA-67mh-4wv8-2f99, API devDependency drizzle-kit 0.31.11 ->
+@esbuild-kit/esm-loader 2.6.5 -> @esbuild-kit/core-utils 3.3.2 -> esbuild
+0.18.20 (patched >=0.25.0). The current stable Kit still includes this legacy
+loader. No HTTP handler uses Kit or accepts compiler patterns. The affected
+serve API is not called; the production API image deploys only production
+dependencies and operates with compiled migrations. Run generation only on
+reviewed schema/config in isolated development or CI with fictional data and
+no customer DB, provider credentials or production env. Do not run Studio or
+an esbuild serve endpoint under this exception. Do not run untrusted PR tooling
+with secrets. If a condition ceases to hold, stop using the exception immediately.
+At expiry stop affected release tooling until the owner verifies a supported
+parent that removes/patches the nested loader or makes a separate new decision.
+No audit exclusions or blanket overrides. This does not cover new findings.
+
+## 30 November 2026: decision before expiry
+
+Latest stable registry manifests rechecked on 30 November: Kit 0.31.11 still requests the legacy loader and its core-utils 3.3.2 requires esbuild ~0.18.20. No supported stable patch on this dependency path. Owner: Eden. Stop affected generation and release CI conservatively at **00:00 UTC on 2 December**; no Studio, raw CLI workaround, skipped check or automatic extension. The local release-preparation patch gates both package commands and the migration-generation check before Kit loads. Until that patch is integrated, this stop is operational, not a remote enforcement claim. Digest-pinned runtime, existing Drizzle ORM migrations and the static quote build do not use Kit. Resume affected work only after a tested supported fix or a separately recorded owner decision.
+
+Audited #37 at `2f37d5d42f0e966e164918bc8658b6399576ec8a` using pnpm 9.15.4. Production: 180 dependencies, zero reported advisories, exit 0. Full: 596 dependencies, one moderate, exit 1. On Windows use the trusted system CA store (`$env:NODE_USE_SYSTEM_CA='1'`), not disabled TLS verification. The open repository Dependabot alert is [#4](https://github.com/EdenCirakoglu/Client-Tracker/security/dependabot/4).
+
+The [stable Kit manifest](https://registry.npmjs.org/drizzle-kit/latest) still selects `@esbuild-kit/esm-loader@2.6.5 > @esbuild-kit/core-utils@3.3.2 > esbuild@0.18.20` through Kit 0.31.11. [Core-utils](https://registry.npmjs.org/@esbuild-kit/core-utils/3.3.2) requires `~0.18.20`, excluding the [patched 0.25.0 floor](https://github.com/advisories/GHSA-67mh-4wv8-2f99). Kit's direct newer esbuild is a separate copy. Kit 1.0.0-rc.5 is a prerelease, not a supported patch update to this stable toolchain. No override, suppression or lockfile change. Eden owns the existing exception through **2 December 2026 only**: trusted schemas, isolated CI, no customer credentials/data, Studio or esbuild server. At expiry halt affected release tooling until a compatible fix is verified or the owner makes a separate documented decision. No renewal in this review.
+
+**Open updates are not all security fixes.** Prioritize [#47](https://github.com/EdenCirakoglu/Client-Tracker/pull/47) separately: 8.7.5 [hardens rate-limiter configuration against inherited properties](https://github.com/express-rate-limit/express-rate-limit/commit/4b815bf). This is runtime defense in depth, not a fix for alert #4 or evidence of a portal bypass. Application CI passed; its neutral CodeQL check is not a policy pass. [#27](https://github.com/EdenCirakoglu/Client-Tracker/pull/27) affects CSP configuration/error handling (the API uses default Helmet); independently verify response headers. Review React/RSC transport in #46 together with React DOM/types #30, not as independent, mismatched upgrades. None resolves the esbuild alert. #25/#26 are routine lint/runner maintenance; #29 Express, #39 Tailwind and #48/#49 Vite/Vitest are separate major migrations. Don't bundle them with Meridian. A production npm audit is not an OS, application or ingress audit.
+
+## Release evidence: 20 November 2026
+
+The [merged source decision](https://github.com/EdenCirakoglu/Client-Tracker/blob/dfd50aebb52825c9bece80c550a3cc16f9a31fa4/clientops-tracker/docs/DEPENDENCY_REMEDIATION.md#release-decision-2026-11-20) records the Next.js and minimatch fixes and the restricted Drizzle Kit exception, owned by Eden through 2 December 2026, without automatic renewal. The #45 candidate also passes a frozen install and production audit, with exactly one moderate full-audit finding. This is not an OS or application security assessment.
+
+[Dependabot's failed update](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/44795983080/job/136495521979) could resolve the legacy loader only to esbuild 0.18.20. Its requested 0.28.1 floor includes the affected range of a [withdrawn Deno advisory](https://github.com/advisories/GHSA-gv7w-rqvm-qjhr); this is not a new risk acceptance. The active [GHSA-67mh-4wv8-2f99](https://github.com/advisories/GHSA-67mh-4wv8-2f99) is patched from 0.25.0. Repository alert #4 labels the lockfile dependency runtime; the installed path is through an API devDependency. Keep the alert visible and check the actual release-image package contents as well as what the HTTP process can reach. Never expose Studio or esbuild serve or run untrusted schemas under this exception.
+
+## Historical Recheck: 2026-11-16
+
+Unchanged candidate lockfile: frozen install passed; `pnpm audit --prod` reported
+zero known production npm vulnerabilities. `pnpm audit` still reports the **same
+two moderate findings** detailed below. Registry metadata still shows Kit
+0.31.11 with the legacy loader and TypeScript estree 8.72.2 with minimatch
+`^10.2.2`. Neither stable-parent check provides the required patched nested path.
+PR #41's TypeScript ESLint bump is therefore not evidence of remediation.
+No forced override, unrelated major upgrade or accepted exception was introduced.
+Owner/expiry/restrictions below remain **proposed and unapproved**, including the
+missed November 4 deadline and proposed November 20 cutoff. Customer installation
+remains blocked on a supported remedy or an explicit, bounded owner decision.
+
+## Historical Recheck: 2026-11-15
+
+On the unchanged PR #43 lockfile at `46c2c8575a193e0ca08088f65647552acbcef8e6`,
+`pnpm install --frozen-lockfile` passed, `pnpm audit --prod` passed with zero known
+production npm findings, and `pnpm audit` exited 1 with **two moderate advisories**.
+No manifest/lockfile, override, scanner or gate was changed. The November 4
+decision deadline passed without acceptance; later proposals are not extensions
+unless the owner explicitly approves them.
+
+| Finding / exact dependency chain                                                                                                                                                                                                                                          | Invocation, exposure and existing restrictions                                                                                                                                                                                                                                                                                                                               | Smallest supported remedy / current decision                                                                                                                                                                                                                                                                                                                                    |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [GHSA-67mh-4wv8-2f99](https://github.com/advisories/GHSA-67mh-4wv8-2f99): API devDependency `drizzle-kit@0.31.11 > @esbuild-kit/esm-loader@2.6.5 > @esbuild-kit/core-utils@3.3.2 > esbuild@0.18.20`; patched esbuild >=0.25.0                                             | Migration/config tooling and optional Studio. The advisory concerns development HTTP-server CORS; normal `db:generate` does not start esbuild serve. Keep trusted repository inputs only, no public Studio/serve and no customer credentials in tooling. These restrictions do not remove the vulnerable dependency.                                                         | Publisher metadata still lists stable Kit 0.31.11 and legacy loader ^2.5.5. Its direct esbuild ^0.25.4 does not replace the nested copy. No supported stable parent patch found. Prefer a future Kit/loader removal, verifying generation, populated migrations, grants/restore. A broad 1.0 RC migration or forced pre-1.0 transitive override is not a justified minimal fix. |
+| [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249): root `typescript-eslint@8.61.0 > @typescript-eslint/parser` / `eslint-plugin` / `type-utils` / `utils` -> `typescript-estree@8.61.0 > minimatch@10.2.5`; affected >=7 <11.0.1, patched >=11.0.1 | Seven dependency paths, **one advisory**, not seven distinct vulnerabilities. ESLint's repository glob/project handling, not an HTTP parser. Advisory concerns crafted patterns with optimizationLevel >=2. Review config/project inputs; do not run arbitrary customer lint config. No invocation/exploit was demonstrated in the current trusted configuration; not a fix. | Latest publisher TypeScript ESLint/estree 8.72.2 still specifies minimatch ^10.2.2, excluding patched 11.0.1. PR24/current 8.x bump cannot resolve this finding. Prefer a parent version supporting the patched major. An override needs a separate compatibility candidate covering matching semantics, lint/typecheck and supported Node engines first.                       |
+
+Reproduce metadata (read-only):
+
+```powershell
+pnpm audit --prod
+pnpm audit
+pnpm view drizzle-kit@latest version dependencies --json
+pnpm view typescript-eslint@latest version dependencies --json
+pnpm view @typescript-eslint/typescript-estree@latest version dependencies engines --json
+```
+
+**Owner decision requested, not accepted:** maintainer monitors both upstreams;
+repository owner/security reviewer decides separately for each whether restricted
+source-review/CI use may continue until **20 November 2026 or before first customer
+installation, whichever is earlier**. No unattended renewal. Keep full audit
+visible, trusted schemas/config only, no publicly served tooling, and verify
+runtime image contents before installation. Rejecting the exception means retain
+the tooling release blocker until a supported remedy passes the above checks.
+Even approval would not approve CSRF/cookie alerts, customer deployment or the
+application's security. Runtime npm audit does not cover container OS packages,
+application logic, CodeQL findings or deployment configuration.
+
+## Historical Recheck: 2026-11-08
+
+PR #22 is reconciled with main `cfec6e71a51975e224a2cee9ddda2238183b8b31`.
+Its lockfile is unchanged from that main revision. A fresh frozen installation
+passed. `pnpm audit --prod` returned zero known vulnerabilities; the full audit
+returned exit 1 with **two moderate advisories**, not a clean result:
+
+- `GHSA-67mh-4wv8-2f99`: API dev dependency `drizzle-kit@0.31.11` ->
+  `@esbuild-kit/esm-loader@2.6.5` -> `@esbuild-kit/core-utils@3.3.2` ->
+  `esbuild@0.18.20`; patched esbuild >=0.25.0. Kit's legacy path remains.
+- `GHSA-g3hv-75wg-m249`: root `typescript-eslint@8.61.0` -> parser/plugin/type-utils
+  -> `@typescript-eslint/typescript-estree@8.61.0` -> `minimatch@10.2.5` (seven
+  dependency paths, one advisory); patched >=11.0.1.
+
+The main tsup 9/esbuild 0.28.2 fix is retained. No override, broad dependency
+upgrade, suppression or risk acceptance was added. The Kit November 4 decision
+deadline remains expired; proposed restrictions/deadlines in earlier documents
+are not approval. Repository owner/security reviewer must resolve or explicitly
+decide remaining tooling exposure before customer installation. Production npm
+audit does not cover container OS packages, CodeQL, application logic or deployment.
+
+## Historical Integration Review: 2026-11-06
 
 The November 4 owner-decision deadline passed without acceptance. See
 [release integration decisions](RELEASE_INTEGRATION.md) for the new bounded,
@@ -38,7 +168,52 @@ dispositions and the **November 4 or first-installation** deadline.
 The [controlled release plan](RELEASE_MERGE_PLAN.md) records PR disposition,
 CodeQL coverage, merge boundaries and the revision-specific evidence handoff.
 
-## Historical Follow-up Review Decisions (October 21)
+## Historical Recheck: 2026-10-28
+
+The product candidate at `81012cb42a54a2bff8863cb5b11f07c893e8ee55` acquired
+new advisory matches after its recorded checks. Those earlier checks remain
+historical evidence, not a current clean-audit claim. The owner explicitly
+authorized a scoped Zod 4 security migration and compatible patches; no merge,
+deployment, alert dismissal or residual-risk acceptance was authorized.
+
+| Advisory                                                                                                                                           | Exact candidate path before                                                                                                                | Patched version / selected version | Exposure and action                                                                                                                                                                                                      |
+| -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5)                                                                           | `apps/api > zod@3.25.76`                                                                                                                   | >=4.6.6 / 4.6.7                    | Runtime request/environment validation. Migrate to Zod 4, retain strict validation and request bounds, test bounded oversized collections and the API error envelope.                                                    |
+| [GHSA-27r3-jxmh-p828](https://github.com/advisories/GHSA-27r3-jxmh-p828)                                                                           | `apps/api > express@4.22.3 > body-parser@1.20.8`                                                                                           | >=1.20.9 / 1.20.9                  | Runtime compressed JSON parsing. Resolve within Express's existing range and test a small compressed frame with trailing garbage plus subsequent availability. Peer copies are duplicate paths, not separate advisories. |
+| [GHSA-rxp7-6hxx-x8q5](https://github.com/advisories/GHSA-rxp7-6hxx-x8q5)                                                                           | `apps/api > express-rate-limit@8.7.0 > ip-address@10.7.2`                                                                                  | >=10.7.4 / 10.7.5                  | Runtime address parsing used by rate limiting. Supported transitive patch; preserve proxy/IP handling and rate-limit regressions.                                                                                        |
+| [GHSA-qxg6-89mg-rqv8](https://github.com/advisories/GHSA-qxg6-89mg-rqv8), [GHSA-xp26-3454-mjgp](https://github.com/advisories/GHSA-xp26-3454-mjgp) | `apps/api > vitest@4.1.11 > @vitest/mocker@4.1.11`                                                                                         | >=4.1.12 / 4.1.12                  | Two distinct development mock-server issues. Update the supported Vitest patch and matching internals; retain all tests, no public test server.                                                                          |
+| [GHSA-rj75-hqrm-r3gf](https://github.com/advisories/GHSA-rj75-hqrm-r3gf)                                                                           | `apps/web > tailwindcss@3.4.19 > postcss-selector-parser@6.1.4`; also `tailwindcss > postcss-nested@6.2.0 > postcss-selector-parser@6.1.4` | Backport >=6.1.5 / 6.1.5           | Repository CSS compilation. Newly available same-major patch fits both parents; no forced parser 7 or Tailwind upgrade.                                                                                                  |
+
+No new override or database migration. The existing Next/PostCSS override is
+unchanged. Zod 4 defaults use parsed output values, so the two transformed boolean
+defaults are now `false`, not `'false'`. Request middleware declares the schema's
+output type for Express parameters/query. Field-associated error envelopes remain.
+See the [Zod migration guide](https://zod.dev/v4/changelog). Other lockfile changes
+are Vitest's matching internals and its supported chai/std-env/tinyrainbow resolutions.
+
+Before: eight distinct full-audit advisories (three runtime). After: zero known
+production npm findings; **two development advisories remain**, and the full audit
+still exits 1. [GHSA-vfj7-8cjw-p6xm](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm)
+was withdrawn by the advisory publisher on 2026-10-23; this is not a package fix,
+maintainer risk acceptance or manual alert dismissal.
+
+### Remaining Owner Decisions
+
+Both decisions below are **proposed, not approved**, owned by the maintainer with
+repository-owner approval required by **2026-11-04 or first customer installation,
+whichever comes first**. No audit ignore or gate weakening is introduced.
+
+| Advisory / exact path                                                                                                                                                                                  | Invocation, exposure and controls                                                                                                                                                                      | Supported next action                                                                                                                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [GHSA-67mh-4wv8-2f99](https://github.com/advisories/GHSA-67mh-4wv8-2f99), moderate: `apps/api > drizzle-kit@0.31.11 > @esbuild-kit/esm-loader@2.6.5 > @esbuild-kit/core-utils@3.3.2 > esbuild@0.18.20` | Kit generation/Studio loads this chain; vulnerable esbuild serve mode is not invoked by the application. Reviewed source only, no public Studio/development server; tooling excluded from API runtime. | Prefer a supported Kit/loader migration to esbuild >=0.25.0. No compatible patch in this legacy chain; request bounded CLI-only acceptance or separately test the parent migration before installation. |
+| [GHSA-g7r4-m6w7-qqqr](https://github.com/advisories/GHSA-g7r4-m6w7-qqqr), low: `apps/api > tsup@8.5.1 > esbuild@0.27.7`; also `tsup > bundle-require@5.1.0 > esbuild@0.27.7`                           | Windows development-server issue; the project invokes build, not serve. Trusted configuration/input and isolated builds; no tooling in API runtime.                                                    | Separately review tsup 9 with esbuild ^0.28.2 (patch >=0.28.1), checking all packaged entry points, or explicitly approve the bounded build-only disposition.                                           |
+
+Passing the production npm audit does not cover OS packages, application logic,
+CodeQL alerts or deployment configuration. Those checks and the historical
+CodeQL classifications below remain separate and enabled. Current verification
+is recorded in the PR head's CI; historical counts below must not be relabelled.
+
+## Historical Follow-up Review Decisions (2026-10-21)
 
 PR #19 is now merged into main at `70246650a1ef80096fe74b08213d62d19323e787`.
 PR #20 was retargeted to main without merging it. The successful checks and
@@ -58,17 +233,28 @@ reviewer in the PR. Silence and passing tests are not acceptance.
 | [GHSA-rj75-hqrm-r3gf](https://github.com/advisories/GHSA-rj75-hqrm-r3gf): `apps/web > tailwindcss@3.4.19 > postcss-selector-parser@6.1.4`, also `tailwindcss > postcss-nested@6.2.0 > postcss-selector-parser@6.1.4`                                                 | `pnpm --filter @clientops/web build` and development CSS compilation parse repository CSS. There is no customer-supplied CSS endpoint; malicious selectors must enter trusted build inputs.                      | Review CSS/config changes, isolate builds, prohibit untrusted stylesheet compilation. Patched parser >=7.1.6 is outside the parent range and changes traversal behavior. Plan explicit parent/parser compatibility work, not a forced major.                                                                     |
 | [GHSA-vfj7-8cjw-p6xm](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm): root `@next/eslint-plugin-next@15.5.28 > fast-glob@3.3.1 > micromatch@4.0.8 > braces@3.0.3`; web `tailwindcss@3.4.19 > chokidar@3.6.0 / fast-glob@3.3.3 / micromatch@4.0.8 > braces@3.0.3` | `pnpm lint`, web build and development watching expand configured patterns. No request parameter enters this glob chain. The installed version remains affected.                                                 | Review configuration/globs; never compile user-supplied patterns. No patch is listed; monitor the advisory and supported parent releases. Do not add an audit ignore or claim an unavailable fix.                                                                                                                |
 
+The abbreviated alternative chains above expand to these exact additional paths
+in the unchanged product lockfile:
+
+- `apps/api > tsup@8.5.1 > bundle-require@5.1.0 > esbuild@0.27.7`
+- `apps/web > tailwindcss@3.4.19 > postcss-nested@6.2.0 > postcss-selector-parser@6.1.4`
+- `. > @next/eslint-plugin-next@15.5.28 > fast-glob@3.3.1 > micromatch@4.0.8 > braces@3.0.3`
+- `apps/web > tailwindcss@3.4.19 > chokidar@3.6.0 > braces@3.0.3`
+- `apps/web > tailwindcss@3.4.19 > fast-glob@3.3.3 > micromatch@4.0.8 > braces@3.0.3`
+- `apps/web > tailwindcss@3.4.19 > micromatch@4.0.8 > braces@3.0.3`
+
+These paths are duplicate occurrences of the four advisories, not six new issues.
 Keep `pnpm audit --json` visible: it still exits nonzero for four findings.
 `pnpm audit --prod` covers known advisories in production npm dependency paths,
 **not container OS packages, application logic, deployment configuration, secrets
 or operator controls**. Secret, CodeQL, application and operational checks remain
 separate requirements. No alert was suppressed or dismissed.
 
-## Provenance
+## Historical Provenance (Original PR #20 Review)
 
 Reviewed 2026-10-21. Base: PR #19 head
 `7693de8131d9ea11dcff30dbd695219c64a4170d`, still draft/unmerged when checked.
-Main remains `bc7eeaf131a606da39470ef9aec406a661eb7b08`.
+Main at that check was `bc7eeaf131a606da39470ef9aec406a661eb7b08`.
 This dependent review is not a release or deployment. PR #19's
 [CI](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/39603815386)
 and screenshots remain evidence only for that head.

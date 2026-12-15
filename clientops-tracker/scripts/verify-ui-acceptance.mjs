@@ -46,7 +46,16 @@ async function screenshot(page, name, fullPage = true) {
 async function login(page, role) {
   await page.goto(`${origin}/login`);
   await page.getByRole('button', { name: `Continue as ${role}`, exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Needs attention' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', {
+      name:
+        role === 'Developer'
+          ? 'Your next actions'
+          : role === 'Client'
+            ? 'Your next decision'
+            : 'Client setup',
+    }),
+  ).toBeVisible();
   await expect(page.getByText('Loading tickets...', { exact: true })).toHaveCount(0);
 }
 try {
@@ -68,16 +77,35 @@ try {
     }
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`${origin}/dashboard`);
-    await expect(page.getByRole('heading', { name: 'Needs attention' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', {
+        name:
+          role === 'Developer'
+            ? 'Your next actions'
+            : role === 'Client'
+              ? 'Your next decision'
+              : 'Client setup',
+      }),
+    ).toBeVisible();
     await expect(page.getByText('Loading tickets...', { exact: true })).toHaveCount(0);
     await screenshot(page, `${role.toLowerCase()}-mobile-dashboard`, false);
     if (!before) {
-      const action = page
-        .getByRole('region', { name: 'Needs attention' })
-        .locator('li')
-        .first()
-        .locator('a')
-        .last();
+      const decisions = page.getByRole('region', {
+        name:
+          role === 'Client'
+            ? 'Your next decision'
+            : role === 'Developer'
+              ? 'Your next actions'
+              : 'Client setup',
+        exact: true,
+      });
+      await expect(decisions.getByText('Loading delivery plan...', { exact: true })).toHaveCount(0);
+      const action =
+        role === 'Developer'
+          ? decisions.locator('li').first().locator('a').last()
+          : role === 'Client'
+            ? decisions.locator('a.meridian-primary')
+            : decisions.getByRole('combobox', { name: 'Client to set up' });
       await expect(action).toBeInViewport();
       expect(await page.getByText('0d since opened', { exact: true }).count()).toBe(0);
     }
@@ -146,12 +174,21 @@ if (!before) {
       writeFileSync(resolve(directory, `${name}.png`), png);
       evidence.screens.push(name);
     };
+    const summaries = (await (await page.request.get(`${origin}/api/summaries`)).json()).data.items;
+    const tickets = (
+      await (
+        await page.request.get(`${origin}/api/tickets/queue?category=FEATURE_REQUEST&limit=1`)
+      ).json()
+    ).data.items;
     for (const route of [
       '/dashboard',
+      '/guide',
       '/delivery',
       '/summaries',
       '/tickets',
+      ...(tickets.length ? [`/tickets/${tickets[0].id}#scope`] : []),
       '/users',
+      ...(summaries.length ? [`/summaries/${summaries[0].id}`] : []),
       '/account',
     ]) {
       await page.goto(`${origin}${route}`);
@@ -166,7 +203,13 @@ if (!before) {
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
         .analyze();
       expect(results.violations).toEqual([]);
-      await nativeCapture(`native-200-${route.slice(1)}`);
+      if (route.startsWith('/summaries/'))
+        await expect(
+          page.getByRole('heading', { name: 'Client decisions and replies' }),
+        ).toBeVisible();
+      await nativeCapture(
+        `native-200-${route.startsWith('/summaries/') ? 'summary-detail' : route.startsWith('/tickets/') ? 'ticket-review' : route.slice(1)}`,
+      );
     }
     await page.getByLabel('Current password', { exact: true }).focus();
     const field = await page.getByLabel('Current password', { exact: true }).boundingBox();
@@ -192,6 +235,22 @@ if (!before) {
           .violations,
       ).toEqual([]);
       await nativeCapture(`native-200-${route}`);
+    }
+    await page.goto(`${origin}/walkthrough/index.html`);
+    for (const theme of ['light', 'dark']) {
+      await page.getByLabel('Appearance').selectOption(theme);
+      await page.getByRole('link', { name: 'Try the example', exact: true }).click();
+      await expect(page.locator('#review')).toBeFocused();
+      expect(
+        await page.evaluate(
+          () => globalThis.document.documentElement.scrollWidth <= globalThis.innerWidth,
+        ),
+      ).toBe(true);
+      expect(
+        (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze())
+          .violations,
+      ).toEqual([]);
+      await nativeCapture(`native-200-walkthrough-${theme}`);
     }
     evidence.nativeZoom = {
       normal,

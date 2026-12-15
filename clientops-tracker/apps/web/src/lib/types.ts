@@ -41,6 +41,8 @@ export type Ticket = {
   title: string;
   description: string;
   category: TicketCategory;
+  originalTitle: string | null;
+  originalDescription: string | null;
   priority: TicketPriority;
   status: TicketStatus;
   createdAt: string;
@@ -113,8 +115,19 @@ export type DashboardMetrics = {
   }[];
 };
 
+export interface TicketQueueItem extends Ticket {
+  client: { id: string; name: string };
+  workflow?: 'ready' | 'changes' | 'waiting';
+  workflowHref?: string;
+  nextAction?: string;
+  actionReason?: string;
+  currentWorkflow?: {
+    scope: Pick<ScopeProposal, 'id' | 'revision' | 'state' | 'approverName'> | null;
+    delivery: Pick<DeliveryRevision, 'id' | 'revision' | 'state' | 'reviewerName'> | null;
+  };
+}
 export interface TicketQueue {
-  items: (Ticket & { client: { id: string; name: string } })[];
+  items: TicketQueueItem[];
   total: number;
   page: number;
   limit: number;
@@ -227,7 +240,17 @@ export interface SummaryInput {
   blocked: { ticketId: string; note: string }[];
 }
 
+export interface SummaryPublicationResult extends ProgressSummary {
+  notifications: {
+    queued: number;
+    alreadyRequested: number;
+    notQueued: number;
+    recipients: { recipientId: string; outcome: 'QUEUED' | 'ALREADY_REQUESTED' }[];
+  };
+}
+
 export type DeliveryView =
+  | 'mine'
   | 'followup'
   | 'overdue'
   | 'upcoming'

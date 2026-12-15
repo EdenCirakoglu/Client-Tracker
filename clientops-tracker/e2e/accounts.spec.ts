@@ -20,9 +20,18 @@ async function login(page: Page, email: string, password: string) {
   await page.goto('/login');
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Password', { exact: true }).fill(password);
+  const metrics = page.waitForResponse(
+    (response) => new URL(response.url()).pathname === '/api/dashboard/metrics',
+  );
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
-  await expect(page.getByText('Tickets by status', { exact: true })).toBeVisible();
+  expect((await metrics).ok()).toBe(true);
+  await expect(page.getByRole('heading', { name: 'Request overview', exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('status', { includeHidden: true }).filter({ hasText: /Loading|Checking/ }),
+  ).toHaveCount(0);
+  await expect(page.getByLabel('Loading count', { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('main').getByRole('alert')).toHaveCount(0);
 }
 async function emailLink(page: Page, email: string, reset = false) {
   let link = '';
@@ -134,7 +143,9 @@ test('bootstrap administrator invites a client; initial setup, HTTPS session, re
   await expect(page.getByRole('link', { name: 'Accounts', exact: true })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Clients', exact: true })).toHaveCount(0);
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Dashboard', exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Your delivery journal', exact: true }),
+  ).toBeVisible();
   const resetTab = await context.newPage();
   await resetTab.goto('/forgot-password');
   await resetTab.getByLabel('Email', { exact: true }).fill(address);
@@ -151,7 +162,7 @@ test('bootstrap administrator invites a client; initial setup, HTTPS session, re
   await expect(resetTab.getByRole('heading', { name: 'Password updated' })).toBeVisible();
   await expect(resetTab.getByRole('link', { name: 'Sign in', exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Tickets', exact: true }).click();
-  await expect(page).toHaveURL(/\/login$/);
+  await expect(page).toHaveURL(/\/login\?next=%2Ftickets$/);
   await expect(page.getByRole('status')).toContainText('Your session has ended');
   await resetTab.close();
   await login(page, address, `${password}-new`);

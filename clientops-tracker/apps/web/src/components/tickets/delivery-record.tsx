@@ -1,15 +1,18 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
+import Link from 'next/link';
 import { Check, Download, Plus, Send } from 'lucide-react';
 import { api } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import type { DeliveryRecord, DeliveryRevision, Release } from '../../lib/types';
 import { formatDate, titleCase } from '../../lib/format';
 import { Button } from '../ui/button';
+import { Badge } from '../ui/badge';
 import { Card, CardHeader } from '../ui/card';
 import { FieldLabel, Input, Select, Textarea } from '../ui/input';
 import { ErrorState, LoadingState } from '../ui/states';
+import { RevisionComparison } from './revision-comparison';
 
 interface DeliveryRecordProps {
   ticketId: string;
@@ -18,7 +21,7 @@ interface DeliveryRecordProps {
 const stateLabels: Record<DeliveryRevision['state'], string> = {
   PROPOSED: 'Outcome awaiting agreement',
   AGREED: 'Outcome agreed',
-  AWAITING_ACCEPTANCE: 'Delivered - awaiting your confirmation',
+  AWAITING_ACCEPTANCE: 'Delivered - awaiting client confirmation',
   ACCEPTED: 'Accepted by client',
   CHANGES_REQUESTED: 'Changes requested',
 };
@@ -159,7 +162,12 @@ export function TicketDeliveryRecord({ ticketId, projectId }: DeliveryRecordProp
   }
 
   return (
-    <Card id="delivery" aria-busy={loading} className="scroll-mt-24">
+    <Card
+      id="delivery"
+      surface={canDecide ? 'primary' : 'reading'}
+      aria-busy={loading}
+      className="scroll-mt-24"
+    >
       <CardHeader title="Delivery and acceptance" />
       <div className="space-y-5 p-5">
         {loading ? (
@@ -171,23 +179,101 @@ export function TicketDeliveryRecord({ ticketId, projectId }: DeliveryRecordProp
             {current ? (
               <>
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <p className="font-semibold text-brand-700">
-                    {current.state === 'AWAITING_ACCEPTANCE' && internal
-                      ? 'Delivered - awaiting client confirmation'
+                  <h3 className="meridian-heading text-3xl text-ink">
+                    {current.state === 'AWAITING_ACCEPTANCE' && canDecide
+                      ? 'Delivered - awaiting your confirmation'
                       : stateLabels[current.state]}
-                  </p>
-                  <span className="text-xs text-muted">Revision {current.revision}</span>
+                  </h3>
+                  <span className="meridian-meta text-muted">
+                    Outcome revision {current.revision}
+                  </span>
                 </div>
+                <dl className="grid gap-4 border-y border-border py-4 text-sm sm:grid-cols-3">
+                  <div>
+                    <dt className="mb-2 text-xs text-muted">Ticket status</dt>
+                    <dd>
+                      <Badge value={record!.ticketStatus} />
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="mb-2 text-xs text-muted">Delivered in release</dt>
+                    <dd>{current.releaseVersion ?? 'No delivery recorded'}</dd>
+                  </div>
+                  <div>
+                    <dt className="mb-2 text-xs text-muted">Client acceptance</dt>
+                    <dd>
+                      {current.state === 'ACCEPTED'
+                        ? 'Accepted'
+                        : current.state === 'AWAITING_ACCEPTANCE'
+                          ? 'Awaiting confirmation'
+                          : current.state === 'CHANGES_REQUESTED' && current.releaseVersion
+                            ? 'Changes requested'
+                            : 'Not recorded'}
+                    </dd>
+                  </div>
+                </dl>
                 <RevisionDetails revision={current} />
-                {current.state === 'ACCEPTED' ? (
-                  <p className="text-sm text-muted">
-                    Acceptance is recorded separately from ticket resolution.
-                  </p>
+                {record?.revisions[1] ? (
+                  <RevisionComparison
+                    previousRevision={record.revisions[1].revision}
+                    currentRevision={current.revision}
+                    fields={[
+                      {
+                        label: 'Acceptance criteria',
+                        previous: record.revisions[1].outcome,
+                        proposed: current.outcome,
+                      },
+                      {
+                        label: 'Target date (UTC)',
+                        previous: record.revisions[1].targetDate,
+                        proposed: current.targetDate,
+                      },
+                      {
+                        label: 'Client reviewer',
+                        previous: record.revisions[1].reviewerName,
+                        proposed: current.reviewerName,
+                      },
+                      {
+                        label: 'Delivery owner',
+                        previous: record.revisions[1].ownerName,
+                        proposed: current.ownerName,
+                      },
+                    ]}
+                  />
                 ) : null}
               </>
             ) : (
-              <p className="text-sm text-muted">No outcome has been proposed yet.</p>
+              <p className="text-sm text-muted">
+                No outcome has been proposed yet.{' '}
+                {internal
+                  ? 'Agree what success looks like with a named client reviewer before delivering for acceptance.'
+                  : 'The team acts next: they will propose acceptance criteria for your reviewer.'}
+              </p>
             )}
+            {current && current.state !== 'ACCEPTED' ? (
+              <p
+                className="border-l-2 border-brand-600 pl-3 text-sm leading-6"
+                aria-label="Who acts next"
+              >
+                {current.state === 'PROPOSED'
+                  ? canDecide
+                    ? 'Review this revision and agree the outcome or request changes. Delivery cannot be submitted for acceptance before agreement.'
+                    : `Awaiting outcome agreement from ${current.reviewerName}.`
+                  : current.state === 'AGREED'
+                    ? `${current.ownerName ?? 'The team'} acts next: link a release from this project, add client-visible delivery notes and request acceptance.`
+                    : current.state === 'AWAITING_ACCEPTANCE'
+                      ? canDecide
+                        ? 'Compare the delivery evidence with the agreed outcome and record a decision below.'
+                        : `Awaiting a delivery decision from ${current.reviewerName}.`
+                      : `${current.ownerName ?? 'The team'} acts next: read the recorded feedback and propose a revised outcome for fresh agreement.`}
+              </p>
+            ) : null}
+            <Link
+              href="/guide"
+              className="mr-3 inline-flex min-h-11 items-center text-sm text-brand-700 underline"
+            >
+              Request-to-acceptance guide
+            </Link>
             {internal && !editing ? (
               <Button
                 type="button"
@@ -244,7 +330,8 @@ export function TicketDeliveryRecord({ ticketId, projectId }: DeliveryRecordProp
                   </Select>
                   {!reviewers.length ? (
                     <p className="mt-2 text-sm text-muted">
-                      An administrator needs to invite an active client contact first.
+                      An administrator must invite a contact for this client, and the contact must
+                      activate their account before they can review.
                     </p>
                   ) : null}
                 </div>
@@ -340,7 +427,7 @@ export function TicketDeliveryRecord({ ticketId, projectId }: DeliveryRecordProp
             ) : null}
             {canDecide ? (
               <form onSubmit={decide} className="space-y-4">
-                <fieldset disabled={busy} className="space-y-2">
+                <fieldset id="delivery-decision" disabled={busy} className="scroll-mt-24 space-y-2">
                   <legend className="mb-2 text-sm font-semibold">Your decision</legend>
                   <label className="flex min-h-10 items-center gap-2 text-sm">
                     <input
@@ -418,7 +505,11 @@ export function TicketDeliveryRecord({ ticketId, projectId }: DeliveryRecordProp
             </Button>
           </>
         )}
-        <p role="status" aria-label="Delivery update" className="text-sm text-brand-700">
+        <p
+          role="status"
+          aria-label="Delivery update"
+          className={current?.state === 'ACCEPTED' && !busy ? 'sr-only' : 'text-sm text-brand-700'}
+        >
           {busy ? 'Saving...' : message}
         </p>
         {error ? <ErrorState message={error} onRetry={load} /> : null}
@@ -431,17 +522,35 @@ function RevisionDetails({ revision }: { revision: DeliveryRevision }) {
   return (
     <div className="space-y-3 text-sm">
       <p className="whitespace-pre-wrap">{revision.outcome}</p>
-      <p className="text-muted">Client reviewer: {revision.reviewerName}</p>
-      <p className="text-muted">Delivery owner: {revision.ownerName ?? 'Not recorded'}</p>
-      <p className="text-muted">
-        {revision.state === 'PROPOSED' ? 'Proposed target' : 'Revision target'} (UTC):{' '}
-        {revision.targetDate ?? 'No target date'}
-      </p>
+      <div className="grid gap-3 border-y border-border py-3 sm:grid-cols-3">
+        <p>
+          <span className="block text-xs text-muted">Client reviewer</span>
+          {revision.reviewerName}
+        </p>
+        <p>
+          <span className="block text-xs text-muted">Delivery owner</span>
+          {revision.ownerName ?? 'Not recorded'}
+        </p>
+        <p>
+          <span className="block text-xs text-muted">
+            {revision.state === 'PROPOSED' ? 'Proposed target' : 'Revision target'} (UTC):{' '}
+          </span>
+          {revision.targetDate ?? 'No target date'}
+        </p>
+      </div>
       {revision.releaseVersion ? (
-        <p className="font-medium">Release {revision.releaseVersion}</p>
-      ) : null}
-      {revision.deliveryNotes ? (
-        <p className="whitespace-pre-wrap">{revision.deliveryNotes}</p>
+        <div className="border-l-2 border-brand-600 pl-4">
+          <h3 className="text-base font-semibold">Delivery evidence</h3>
+          <p className="mt-2 font-medium">Release {revision.releaseVersion}</p>
+          {revision.deliveryNotes ? (
+            <p className="mt-2 whitespace-pre-wrap">{revision.deliveryNotes}</p>
+          ) : null}
+          {revision.state !== 'ACCEPTED' ? (
+            <p className="mt-2 text-xs text-muted">
+              Release delivery and client acceptance are recorded separately from ticket resolution.
+            </p>
+          ) : null}
+        </div>
       ) : null}
       <ol className="space-y-2 border-l-2 border-border pl-4">
         {revision.events.map((event) => (

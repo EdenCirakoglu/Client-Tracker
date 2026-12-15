@@ -5,6 +5,7 @@ import type {
   ScopeProposal,
   ScopeProposalInput,
   ProgressSummary,
+  SummaryPublicationResult,
   SummaryInput,
   ActivityPage,
   Client,
@@ -101,6 +102,18 @@ async function apiRequest<T>(path: string, options: RequestOptions = {}) {
 }
 
 export const api = {
+  onboarding: () => apiRequest<OnboardingChecklist>('/api/dashboard/onboarding'),
+  clientOnboarding: (clientId: string) =>
+    apiRequest<ClientOnboarding>(
+      `/api/dashboard/onboarding/client?clientId=${encodeURIComponent(clientId)}`,
+    ),
+  notificationPreferences: () =>
+    apiRequest<NotificationPreferences>('/api/auth/notification-preferences'),
+  updateNotificationPreferences: (workflowNotifications: boolean) =>
+    apiRequest<NotificationPreferences>('/api/auth/notification-preferences', {
+      method: 'PATCH',
+      body: { workflowNotifications },
+    }),
   login: async (email: string, password: string) => {
     const result = await apiRequest<LoginResponse>('/api/auth/login', {
       method: 'POST',
@@ -153,8 +166,13 @@ export const api = {
   summary: (id: string) => apiRequest<ProgressSummary>(`/api/summaries/${id}`),
   generateSummary: (body: SummaryInput) =>
     apiRequest<ProgressSummary>('/api/summaries', { method: 'POST', body }),
-  publishSummary: (id: string) =>
-    apiRequest<ProgressSummary>(`/api/summaries/${id}/publish`, { method: 'POST' }),
+  summaryRecipients: (id: string) =>
+    apiRequest<SummaryRecipient[]>(`/api/summaries/${id}/recipients`),
+  publishSummary: (id: string, recipientIds: string[] = []) =>
+    apiRequest<SummaryPublicationResult>(`/api/summaries/${id}/publish`, {
+      method: 'POST',
+      body: { recipientIds },
+    }),
   createProject: (body: {
     clientId: string;
     name: string;
@@ -265,6 +283,8 @@ export interface MailDeliveryStatus {
   recent: {
     id: string;
     kind: string;
+    recipientName: string | null;
+    notificationEvent: string | null;
     status: string;
     attempts: number;
     createdAt: string;
@@ -272,4 +292,34 @@ export interface MailDeliveryStatus {
     completedAt: string | null;
     lastError: string | null;
   }[];
+}
+
+export interface OnboardingChecklist {
+  scope: string;
+  completed: number;
+  steps: { key: string; title: string; href: string; complete: boolean }[];
+}
+
+export interface ClientOnboarding {
+  client: { id: string; name: string };
+  project: { id: string; name: string } | null;
+  reviewer: { id: string; name: string } | null;
+  invitation: { status: string; name: string } | null;
+  request: { id: string; title: string } | null;
+  decision: {
+    ticketId: string;
+    title: string;
+    actor: string | null;
+    action: string;
+    at: string;
+    section: string;
+  } | null;
+}
+export interface NotificationPreferences {
+  workflowNotifications: boolean;
+}
+export interface SummaryRecipient {
+  id: string;
+  name: string;
+  workflowNotifications: boolean;
 }
