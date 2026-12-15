@@ -1,6 +1,8 @@
 # Dependency Remediation: Milestone 1B
 
-## Replacement for the expiring Kit tooling exception
+## Released replacement for the expired Kit tooling exception
+
+Use a new checkout and frozen install of [verified main `2f20fb7`](https://github.com/EdenCirakoglu/Client-Tracker/pull/44#issuecomment-7410788726). On 4 December its fresh installation passed the direct and wrapped policy tests, historical comparison and fresh SQL generation. Full and production package audits reported no known findings; neither that audit nor the local fixture is a security assessment of a customer's host.
 
 Release `1a18a5a` and the original #44 candidate `5e23cbb` still contain the legacy esbuild loader. **Stop affected tooling on those installations at 2026-12-02 00:00 UTC.** There is no renewal. Committed SQL migrations are independent of Kit.
 
@@ -8,7 +10,7 @@ The replacement candidate pins stable Kit 0.31.11 and uses a pnpm 9 parent-speci
 
 Only a clean, frozen workspace installation with the committed Kit pin and pnpm patch is supported. Do not carry node_modules forward or substitute a global, downloaded or unpatched CLI. The workspace wrapper and installed CLI entry both use the package's own policy: generation requires Kit 0.31.11, esbuild 0.25.12 directly and 0.28.2 via tsx, with neither legacy loader package resolvable. The installed entry rejects Studio and non-generation commands before dispatch. This does not restrict unrelated binaries installed outside the project. Both Docker builds use the same patch; changing Kit requires reviewing its pin, patch, graph and generation checks together. Tests call the direct entry against stale package metadata and also check unchanged historical snapshots and fresh SQL generation.
 
-Reproduce from a clean workspace: `pnpm install --frozen-lockfile`, `pnpm audit`, `pnpm audit --prod`, `node --test scripts/tests/drizzle-tooling-policy.test.mjs`, and `node scripts/check-migration-generation.mjs`. No Studio, database credentials or reseeding are needed. Eden owns removal of the scoped override when a supported stable Kit drops the loader; review the graph, patch and generation results together on every tooling change. Full/production npm audits reported zero on this candidate, not on the already-published release.
+Reproduce from a clean workspace: `pnpm install --frozen-lockfile`, `pnpm audit`, `pnpm audit --prod`, `node --test scripts/tests/drizzle-tooling-policy.test.mjs`, and `node scripts/check-migration-generation.mjs`. No Studio, database credentials or reseeding are needed. Eden owns removal of the scoped override when a supported stable Kit drops the loader; review the graph, patch and generation results together on every tooling change.
 
 ## Historical recheck before the Kit replacement: 1 December 2026
 
