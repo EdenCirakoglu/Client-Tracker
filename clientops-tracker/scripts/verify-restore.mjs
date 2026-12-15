@@ -120,7 +120,9 @@ try {
     ['progress_summaries', (id) => `/api/summaries/${id}`],
   ]) {
     const key = table === 'progress_summaries' ? 'id' : 'ticket_id';
-    const id = query(`SELECT ${key} FROM ${table} ORDER BY created_at DESC, id LIMIT 1`);
+    // A more recent proposal is not proof that a signed-off delivery was recovered.
+    const filter = table === 'delivery_revisions' ? "WHERE state = 'ACCEPTED'" : '';
+    const id = query(`SELECT ${key} FROM ${table} ${filter} ORDER BY created_at DESC, id LIMIT 1`);
     assert.match(id, /^[a-f0-9-]{36}$/, `Restore requires populated ${table} browser fixtures`);
     const response = await api.get(path(id));
     assert.equal(response.status(), 200);
@@ -368,6 +370,7 @@ try {
     recoveryMs,
     businessTables: tables.length,
     recordsAndRelationshipsPreserved: true,
+    acceptedDeliveryExportPreserved: true,
     sessionsAndLinksInvalidated: true,
     loginAndOrganisationBoundary: true,
     sourceUnchanged: true,
