@@ -5,6 +5,7 @@ import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, cpSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { verifyCertificateHook } from './lib/certificate-fixture.mjs';
+import { verifyLocalImages } from './lib/verification-instance.mjs';
 import { compose, query, docker, environment, context, mutation } from './lib/ops-fixture.mjs';
 
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
@@ -12,6 +13,7 @@ const targetRevision = process.argv
   .find((arg) => arg.startsWith('--target-revision='))
   ?.split('=')[1];
 if (targetRevision) {
+  assert(!environment.VERIFY_RELEASE_SHA, 'Choose either a tag lookup or a digest pair');
   assert.equal(targetRevision, revision, 'Use a checkout of the exact published target revision');
   assert.match(targetRevision, /^[a-f0-9]{40}$/);
   assert(
@@ -57,7 +59,10 @@ const origin = `https://localhost:${port}`;
 const keys = Object.fromEntries(
   ['runtime', 'migrator', 'backup', 'restic'].map((key) => [key, randomBytes(32).toString('hex')]),
 );
+if (environment.VERIFY_RELEASE_SHA) verifyLocalImages(environment);
 function targetImage(service) {
+  if (environment.VERIFY_RELEASE_SHA)
+    return environment[`HARDENING_${service.toUpperCase()}_IMAGE`];
   if (!targetRevision)
     return JSON.parse(
       docker(['image', 'inspect', environment[`HARDENING_${service.toUpperCase()}_IMAGE`]]),
@@ -231,7 +236,9 @@ const results = {
   project,
   origin,
   testedAt: new Date().toISOString(),
-  publishedTargetRevision: targetRevision ?? null,
+  publishedTargetRevision: targetRevision ?? environment.VERIFY_RELEASE_SHA ?? null,
+  apiImage,
+  webImage,
   applicationImagesRebuilt: false,
 };
 try {
@@ -243,7 +250,9 @@ try {
     '0',
   );
   // Exercise first installation with the same CLI. No demo seed or real email is involved.
+  const installStarted = Date.now();
   invoke('install', [`--allow-provision=${database}`]);
+  results.installMs = Date.now() - installStarted;
   assert.equal(sql('SELECT count(*) FROM users'), '0');
   assert(!existsSync(`${state}/blocked.json`));
   results.firstInstall = true;
@@ -342,7 +351,9 @@ try {
   invoke('update', ['--resume-after-review=true']);
   assert.equal(sql(fingerprint), before);
   results.startupFailureClosedAndRecovered = true;
+  const updateStarted = Date.now();
   invoke('update');
+  results.updateMs = Date.now() - updateStarted;
   results.laterUpdate = true;
 
   admin = await context(origin);

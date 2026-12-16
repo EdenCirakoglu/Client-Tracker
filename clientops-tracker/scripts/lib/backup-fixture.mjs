@@ -30,7 +30,7 @@ config.services['prepare-backup'] = {
   volumes: [`${privateDir}:/input:ro`, 'backup_secrets:/secrets'],
 };
 config.services.operations = {
-  image: 'clientops-operations:local',
+  image: `${project}-operations:local`,
   read_only: true,
   tmpfs: ['/tmp'],
   cap_drop: ['ALL'],
