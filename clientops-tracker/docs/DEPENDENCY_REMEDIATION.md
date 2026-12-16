@@ -2,6 +2,18 @@
 
 ## Post-launch audit
 
+16 December 2026: #51's cross-spawn and minimatch fixes are in main `c066a745`.
+Both production and full audits now report **one moderate advisory**:
+[GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6).
+Next 15.5.29 via sharp 0.35.5 and typescript-estree 8.73.0 both resolve
+semver 7.8.5. The affected operation parses version ranges. No client-controlled
+range was identified on those paths. This is not an exception.
+[PR #56](https://github.com/EdenCirakoglu/Client-Tracker/pull/56) resolves 7.8.6 within both parent ranges
+without an override. Fresh frozen installation and both audits passed on
+the candidate. Recheck the actual release after merge.
+
+### Historical audit: #50
+
 15 December 2026: production pnpm audit found no known package advisories at
 `2650a9a`. The **full** audit found two development-only advisories. The
 maintenance lockfile resolves both within existing parent ranges, without an

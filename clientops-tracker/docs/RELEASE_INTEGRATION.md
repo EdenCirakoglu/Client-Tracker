@@ -2,6 +2,52 @@
 
 ## Published image receipt
 
+16 December 2026: [main c066a745](https://github.com/EdenCirakoglu/Client-Tracker/commit/c066a745747d269f4403ec11575dc4847eebc3ae) includes #51, #47, #27, #46 and #49.
+[CI](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/49597390826),
+[CodeQL analysis](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/49597390758)
+and [API and web publication](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/49600871113) passed.
+**Before a customer installation**, review [the new semver finding](DEPENDENCY_REMEDIATION.md#post-launch-audit).
+A PR check is not a release receipt. Refresh these pins after each approved merge.
+
+```bash
+# From clientops-tracker/ at the exact release, with Node 24, Git and Docker.
+export VERIFY_RELEASE_SHA=c066a745747d269f4403ec11575dc4847eebc3ae
+export VERIFY_API_DIGEST=sha256:10b602e8d61779731b7cd8b1e0f8ab1a6813ab37423838d379a2ec834db5f145
+export VERIFY_WEB_DIGEST=sha256:588235d18677a406ba2239339a25440dc1fd6955d005e3a0f3a28d693c150bef
+test "$(git rev-parse HEAD)" = "$VERIFY_RELEASE_SHA" || exit 1
+# Choose an unused instance, local port and private subnet on each run.
+RELEASE_INSTANCE=cycle16r49 RELEASE_HTTPS_PORT=18655 RELEASE_SUBNET=10.241.215.0/24 \
+  RELEASE_HTTPS_TRANSPORT=container node scripts/verify-registry-release.mjs \
+  "$VERIFY_RELEASE_SHA" "$VERIFY_API_DIGEST" "$VERIFY_WEB_DIGEST"
+```
+
+Both published digests were pulled without rebuilding the applications. Both
+OCI revisions matched. All nine checks passed, including idempotent migrations,
+HTTPS using a fixture CA, cookies, organisation isolation, exact-revision
+decisions, local SMTP, outage recovery, recreation and revocation. Local
+`verification.json` SHA-256: `5548a82c440bbdcd6f5072e3fee7210a151efe127086974fe3706555e7668481`.
+
+| Separate local exercise with fictional records                                                                                  | Measured interval and result                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Empty installation                                                                                                              | 25.260 s from deployment apply to readiness, with host, TLS, database service and operator image already prepared                                |
+| Populated [#46 release](https://github.com/EdenCirakoglu/Client-Tracker/commit/2fe5b5692ee9a2038eefadc4b2a27d4a14313e28) to #49 | 55.803 s for update. All 12 business table fingerprints and the accepted delivery export matched.                                                |
+| Encrypted local snapshot and separate restore                                                                                   | 4.135 s snapshot, 26.497 s restore to readiness. All 12 fingerprints and the accepted delivery matched. Old sessions and links were invalidated. |
+
+The same digest pair passed 45 local browser scenarios in four isolated groups
+(18, 14, 3, 10) with no skipped, unexpected or flaky results. Native 200% zoom,
+keyboard and axe checks passed. Human screen-reader testing is still pending.
+
+The separate operator image was built locally. Restic readback on a read-only
+root, database and SMTP recovery, failed migration and failed startup recovery
+passed locally. These intervals are neither total installation effort nor
+off-host recovery commitments. Verify the [agency's own environment](PRIVATE_STAGING.md)
+and hand recovery to its named operator before acceptance.
+
+## Historical receipt: #50 only
+
+The following pins and measurements belong to the earlier build. Do not use
+them as the current installation defaults.
+
 15 December 2026: released main `2650a9a21e9b6d5d15e6425cc5a27b90a8ee615c` (#50).
 #45 shipped the registry verifier and staging preflight. #50 changed only the root
 README but produced new images. Use this pair together, not the earlier #44 pair.
