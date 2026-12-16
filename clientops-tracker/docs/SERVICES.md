@@ -33,7 +33,8 @@ approved budget and operator access through a private channel. Client data impor
 custom development, extra environments/projects, integrations, rebranding beyond
 the agreed logo, emergency/out-of-hours support and continuing maintenance are
 excluded unless separately quoted. Hosting, domain, SMTP, backup storage and
-monitoring bills are separate; see [current planning costs](PRIVATE_STAGING.md#provider-cost-check-16-november-2026).
+monitoring bills are separate. Obtain current quotes from the agency's providers
+before agreeing scope. Historical personal staging estimates are not a customer quote.
 
 Acceptance requires a working sign-in, request/agreement/delivery/decision journey,
 tenant denial, restart/restore persistence, approved inbox receipt and operator
@@ -51,7 +52,9 @@ writable demo, customer installation or evidence of commercial demand.
 
 The [static quote page](https://clientops-journal-quote.pages.dev/) was published separately from reviewed source `7865a01a49f59178ee91996e0183005cf4781155`. Its fictional #37 review and #34 changes-requested captures are not customer screenshots. The custom domain, the private portal and the public walkthrough are separate services. The working quote-page URL does not depend on the customer-owned handoff, and a DNS change is not required to review this release.
 
-The planned walkthrough covers client requests, staff work queues, scoped project access, release-linked delivery, acceptance and progress summaries using fictional data. Discuss the team's workflow and installation requirements before agreeing a service.
+The public walkthrough is a simulation. For a private demonstration, use a fictional
+request to show an amended agreement, a shipped release and a request for changes
+after resolution. Discuss the agency's workflow and recovery needs before quoting.
 
 There is no booking calendar. Use the enquiry address above to discuss a private walkthrough; a request is not a booking. The [local demo guide](../README.md#local-development) is available for self-evaluation.
 

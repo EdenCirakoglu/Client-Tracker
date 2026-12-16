@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
 import { compose, project, query } from './lib/ops-fixture.mjs';
 import { ops, job, backupDump } from './lib/backup-fixture.mjs';
 
-const build = ['build', '-f', 'ops/Dockerfile', '-t', 'clientops-operations:local'];
+const build = ['build', '-f', 'ops/Dockerfile', '-t', `${project}-operations:local`];
 if (process.env.BUILD_CA_FILE)
   build.push('--secret', `id=build_ca,src=${resolve(process.env.BUILD_CA_FILE)}`);
 execFileSync('docker', [...build, '.'], { stdio: 'inherit' });
