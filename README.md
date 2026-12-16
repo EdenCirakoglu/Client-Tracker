@@ -78,5 +78,6 @@ Continue with the [local setup](clientops-tracker/README.md). Public hosting is 
 
 - [Product Hunt draft pack](clientops-tracker/docs/product-hunt/README.md)
 - [First-customer checklist](clientops-tracker/docs/ROADMAP.md) and [maintenance evidence](clientops-tracker/docs/LAUNCH_BASELINE.md)
-- [API and web image publication for `e7525113` (PR #45)](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/47350180656)
+- [Verified image pair and installation rehearsal](clientops-tracker/docs/RELEASE_INTEGRATION.md#published-image-receipt)
+- [Historical API and web publication for `e7525113` (PR #45)](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/47350180656)
 - [Historical image digests and runtime verification for `2f20fb75` (PR #44)](https://github.com/EdenCirakoglu/Client-Tracker/pull/44#issuecomment-7410788726)

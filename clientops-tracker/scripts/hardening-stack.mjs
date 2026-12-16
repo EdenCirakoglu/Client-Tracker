@@ -2,6 +2,13 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { resolve } from 'node:path';
+import {
+  fixtureImages,
+  fixtureName,
+  networkArgs,
+  requireFreshVolumes,
+  verifyLocalImages,
+} from './lib/verification-instance.mjs';
 
 // This runbook only manages these two named loopback fixtures, never development volumes.
 const root = process.cwd();
@@ -13,7 +20,7 @@ const privateDemo = process.argv.includes('--private-demo');
 const customer = process.argv.includes('--customer');
 const launch = process.argv.includes('--launch');
 const review = process.argv.includes('--review');
-const demoProject = customer
+const demoBase = customer
   ? 'clientops-customer-demo'
   : privateDemo
     ? 'clientops-private-demo'
@@ -30,7 +37,7 @@ const demoProject = customer
               : uiFixture
                 ? 'clientops-ui'
                 : 'clientops-hardening';
-const accountsProject = customer
+const accountsBase = customer
   ? 'clientops-customer-accounts'
   : privateDemo
     ? 'clientops-private-accounts'
@@ -47,6 +54,12 @@ const accountsProject = customer
               : uiFixture
                 ? 'clientops-ui-accounts'
                 : 'clientops-accounts';
+const demoProject = fixtureName(demoBase);
+const accountsProject = fixtureName(accountsBase);
+const action = process.argv[2] ?? 'start';
+if (action === 'start' && process.env.VERIFY_INSTANCE) {
+  requireFreshVolumes([demoProject, accountsProject]);
+}
 const legacy =
   'ghcr.io/edencirakoglu/client-tracker-api@sha256:c3e3c6e4e0d0166e54c734f29bd9270ba4fdaa8a4649ed052b1539a12da36e83';
 mkdirSync('test-results/tls', { recursive: true });
@@ -123,8 +136,7 @@ const baseEnv = {
                 : uiFixture
                   ? '8027'
                   : '8025',
-  HARDENING_API_IMAGE: `${demoProject}-api:local`,
-  HARDENING_WEB_IMAGE: `${demoProject}-web:local`,
+  ...fixtureImages(demoProject),
   DEMO_MODE: 'true',
   SESSION_SECRET: keys.session,
   MAIL_ENCRYPTION_KEY: keys.mail,
@@ -206,6 +218,7 @@ function compose(accounts, args, capture = false, extraEnv = {}) {
       '.env.hardening.example',
       '-f',
       'docker-compose.hardening.yml',
+      ...networkArgs(accounts ? accountsProject : demoProject, accounts),
       ...args,
     ],
     { ...(accounts ? accountsEnv : baseEnv), ...extraEnv },
@@ -328,7 +341,6 @@ function snapshot(accounts = false) {
     }),
   );
 }
-const action = process.argv[2] ?? 'start';
 if (action === 'stop') {
   compose(true, ['down']);
   compose(false, ['down']);
@@ -396,12 +408,16 @@ if (renewCertificate) {
     'subjectAltName=DNS:localhost,IP:127.0.0.1',
   ]);
 }
-for (const app of ['api', 'web']) {
-  const args = ['build', '-f', `apps/${app}/Dockerfile`, '-t', `${demoProject}-${app}:local`];
-  if (process.env.BUILD_CA_FILE)
-    args.push('--secret', `id=build_ca,src=${resolve(process.env.BUILD_CA_FILE)}`);
-  args.push('.');
-  run('docker', args);
+if (baseEnv.VERIFY_RELEASE_SHA) {
+  verifyLocalImages(baseEnv);
+} else {
+  for (const app of ['api', 'web']) {
+    const args = ['build', '-f', `apps/${app}/Dockerfile`, '-t', `${demoProject}-${app}:local`];
+    if (process.env.BUILD_CA_FILE)
+      args.push('--secret', `id=build_ca,src=${resolve(process.env.BUILD_CA_FILE)}`);
+    args.push('.');
+    run('docker', args);
+  }
 }
 compose(false, ['up', '-d', '--wait', 'postgres', 'mailpit']);
 const hasTables = compose(
