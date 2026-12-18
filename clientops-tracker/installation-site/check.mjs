@@ -36,8 +36,13 @@ try {
     assert(await page.locator('html').evaluate((root) => root.scrollWidth <= root.clientWidth));
     await page.keyboard.press('Tab');
     assert.equal(await page.locator(':focus').textContent(), 'Skip to the installation offer');
-    await page.keyboard.press('Enter');
+    // Keyboard dispatch can finish before Playwright observes the fragment navigation.
+    await Promise.all([
+      page.waitForURL(new URL('#offer', index).href),
+      page.keyboard.press('Enter'),
+    ]);
     assert.equal(new URL(page.url()).hash, '#offer');
+    assert.equal(await page.locator('#offer:target').count(), 1);
     await page.close();
   }
 } finally {
