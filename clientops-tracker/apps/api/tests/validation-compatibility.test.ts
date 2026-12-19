@@ -2,6 +2,7 @@ import express from 'express';
 import request from 'supertest';
 import { afterAll, describe, expect, it } from 'vitest';
 import { pool } from '../src/db/client';
+import { openApiDocument } from '../src/docs/openapi';
 import { errorHandler } from '../src/middleware/error';
 import { validateRequest } from '../src/middleware/validate';
 import { getIdParam } from '../src/utils/request';
@@ -21,6 +22,19 @@ describe('Zod 4 request contract compatibility', () => {
     await request(isolated).get(`/one/${id}`).expect(200, { id });
     const rejected = await request(isolated).get(`/many/${id}`).expect(400);
     expect(rejected.body.error.code).toBe('VALIDATION_ERROR');
+  });
+
+  it('documents bodyless publication without making drafts or decisions optional', () => {
+    const paths = openApiDocument.paths;
+    const publish = paths['/api/summaries/{id}/publish'].post.requestBody;
+    expect(publish?.required).toBe(false);
+    const schema = publish?.content['application/json'].schema;
+    expect(schema).not.toHaveProperty('required');
+    expect(schema?.properties.recipientIds).toMatchObject({ type: 'array', default: [] });
+    expect(paths['/api/summaries'].post.requestBody?.required).toBe(true);
+    expect(paths['/api/tickets/{id}/scope/{revisionId}/decision'].post.requestBody?.required).toBe(
+      true,
+    );
   });
 
   it('retains omitted defaults, coercion, trimming and strict object validation', () => {

@@ -10,7 +10,9 @@ function operation(
   parameters: string[],
   properties?: Record<string, unknown>,
   optional: string[] = [],
+  body: 'required' | 'optional' = 'required',
 ) {
+  const required = Object.keys(properties ?? {}).filter((name) => !optional.includes(name));
   return {
     summary,
     tags: ['Product workflows'],
@@ -21,14 +23,14 @@ function operation(
     ...(properties
       ? {
           requestBody: {
-            required: true,
+            required: body === 'required',
             content: {
               'application/json': {
                 schema: {
                   type: 'object',
                   additionalProperties: false,
                   properties,
-                  required: Object.keys(properties).filter((p) => !optional.includes(p)),
+                  ...(required.length ? { required } : {}),
                 },
               },
             },
@@ -179,6 +181,7 @@ export const productWorkflowPaths = {
         },
       },
       ['recipientIds'],
+      'optional',
     ),
   },
   '/api/summaries/{id}/recipients': {
