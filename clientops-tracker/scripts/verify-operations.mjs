@@ -29,7 +29,7 @@ const evidence = {
   checks: {},
 };
 let paused = false;
-let mailStopped = false;
+let mailPaused = false;
 let secondWorker;
 let phase = 'login and readiness';
 try {
@@ -74,8 +74,10 @@ try {
   };
 
   phase = 'SMTP failure and durable retry';
-  compose(['stop', 'mailpit']);
-  mailStopped = true;
+  // Withhold the SMTP greeting without releasing Mailpit's IP. Otherwise the
+  // restarting API can move and leave a worker at nginx's cached API address.
+  compose(['pause', 'mailpit']);
+  mailPaused = true;
   const email = `delivery-${Date.now()}@ops.example`;
   const invitation = await mutation(api, '/api/users/invitations', {
     name: 'Fictional Delivery Verification',
@@ -109,8 +111,8 @@ try {
   );
   secondWorker = `${project}-mail-verifier-${Date.now()}`;
   compose(['run', '-d', '--no-deps', '--name', secondWorker, 'api', 'node', 'dist/mail-worker.js']);
-  compose(['start', 'mailpit']);
-  mailStopped = false;
+  compose(['unpause', 'mailpit']);
+  mailPaused = false;
   await waitFor(
     async () => (await api.get('/api/health/ready')).status() === 200,
     'Proxy did not recover during worker startup',
@@ -225,14 +227,19 @@ try {
   if (/^Fixture CSRF request failed with HTTP \d{3}\.$/.test(error?.message ?? ''))
     console.error(error.message);
   try {
-    const apiId = compose(['ps', '-aq', 'api']);
+    // Compose can include the one-off mail worker in the api service list.
+    const ids = compose(['ps', '-aq', 'api']).split(/\s+/).filter(Boolean);
     const state = docker([
       'inspect',
       '--format',
-      '{{.State.Status}} restarts={{.RestartCount}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}}',
-      apiId,
+      '{{.Name}} {{.State.Status}} restarts={{.RestartCount}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}}',
+      ...ids,
     ]);
     console.error(`API: ${state}`);
+  } catch {
+    console.error('API diagnostics unavailable.');
+  }
+  try {
     const recent = compose(['logs', '--no-color', '--no-log-prefix', '--tail=8', 'nginx']);
     // Never emit raw proxy logs, URLs or request bodies.
     for (const entry of recent.matchAll(
@@ -240,14 +247,14 @@ try {
     ))
       console.error(entry[0]);
   } catch {
-    console.error('Container diagnostics unavailable.');
+    console.error('Proxy diagnostics unavailable.');
   }
   if (['Error', 'TimeoutError', 'AssertionError'].includes(error?.name))
     console.error(`Failure type: ${error.name}.`);
   process.exitCode = 1;
 } finally {
   if (paused) compose(['unpause', 'postgres']);
-  if (mailStopped) compose(['start', 'mailpit']);
+  if (mailPaused) compose(['unpause', 'mailpit']);
   if (secondWorker) docker(['rm', '-f', secondWorker]);
   await api.dispose();
   await member.dispose();

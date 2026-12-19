@@ -2,8 +2,10 @@ import express from 'express';
 import request from 'supertest';
 import { afterAll, describe, expect, it } from 'vitest';
 import { pool } from '../src/db/client';
+import { openApiDocument } from '../src/docs/openapi';
 import { errorHandler } from '../src/middleware/error';
 import { validateRequest } from '../src/middleware/validate';
+import { getIdParam } from '../src/utils/request';
 import { publishSummaryBody, summaryBody, summaryListQuery } from '../src/services/summary.service';
 import { deliveryDecisionBody, proposeOutcomeBody } from '../src/validators/delivery';
 
@@ -12,8 +14,34 @@ const id = 'e9a69201-7771-4fb8-bfb8-55e622aa1cc5';
 describe('Zod 4 request contract compatibility', () => {
   afterAll(() => pool.end());
 
+  it('accepts one named id but never coerces Express 5 wildcard arrays to record ids', async () => {
+    const isolated = express();
+    isolated.get('/one/:id', (req, res) => res.json({ id: getIdParam(req) }));
+    isolated.get('/many/*id', (req, res) => res.json({ id: getIdParam(req) }));
+    isolated.use(errorHandler);
+    await request(isolated).get(`/one/${id}`).expect(200, { id });
+    const rejected = await request(isolated).get(`/many/${id}`).expect(400);
+    expect(rejected.body.error.code).toBe('VALIDATION_ERROR');
+  });
+
+  it('documents bodyless publication without making drafts or decisions optional', () => {
+    const paths = openApiDocument.paths;
+    const publish = paths['/api/summaries/{id}/publish'].post.requestBody;
+    expect(publish?.required).toBe(false);
+    const schema = publish?.content['application/json'].schema;
+    expect(schema).not.toHaveProperty('required');
+    expect(schema?.properties.recipientIds).toMatchObject({ type: 'array', default: [] });
+    expect(paths['/api/summaries'].post.requestBody?.required).toBe(true);
+    expect(paths['/api/tickets/{id}/scope/{revisionId}/decision'].post.requestBody?.required).toBe(
+      true,
+    );
+  });
+
   it('retains omitted defaults, coercion, trimming and strict object validation', () => {
     expect(publishSummaryBody.parse({})).toEqual({ recipientIds: [] });
+    expect(publishSummaryBody.parse(undefined)).toEqual({ recipientIds: [] });
+    expect(publishSummaryBody.safeParse(null).success).toBe(false);
+    expect(publishSummaryBody.safeParse({ recipientIds: ['invalid'] }).success).toBe(false);
     expect(summaryBody.parse({ clientId: id, weekStart: '2026-01-01' })).toEqual({
       clientId: id,
       weekStart: '2026-01-01',
