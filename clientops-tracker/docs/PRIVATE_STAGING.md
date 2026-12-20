@@ -186,16 +186,19 @@ and historical fixture TLS are not real-service or independent security approval
 
 5. **Supply private configuration, never secret values in chat/Git.** Install Docker
    Engine + Compose plugin, Node 24, Git and OpenSSL from their supported official
-   repositories. Pin the clean reviewed checkout and create root/private directories:
+   repositories. In a root Bash shell on the dedicated host, first set
+   `export RELEASE_SHA=...` to the full approved commit from the
+   [current receipt](RELEASE_INTEGRATION.md#published-image-receipt).
+   Do not select a branch name or a SHA from a historical example.
 
    ```bash
-   sudo -i # Open a root shell on the dedicated staging host; run the remaining commands there.
    set -eu
-   # Only after checking the selected revision against the current receipt and agreeing the window.
-   export RELEASE_SHA=2650a9a21e9b6d5d15e6425cc5a27b90a8ee615c
+   : "${RELEASE_SHA:?Set RELEASE_SHA from the approved image receipt in this root shell}"
+   [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo 'Expected 40 lowercase hex digits' >&2; exit 1; }
    git clone https://github.com/EdenCirakoglu/Client-Tracker.git /opt/clientops-staging
    cd /opt/clientops-staging
    git checkout --detach "$RELEASE_SHA"
+   test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
    cd clientops-tracker
    sudo install -d -m 700 /etc/clientops-staging /etc/clientops-staging/deployment /etc/clientops-staging/tls /etc/clientops-staging/backup-secrets
    test ! -e /etc/clientops-staging/staging.env # Stop if it exists; preserve prior private configuration.

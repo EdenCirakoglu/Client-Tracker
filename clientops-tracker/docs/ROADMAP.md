@@ -2,12 +2,12 @@
 
 ## Current First-Customer Launch Checklist
 
-| Task                    | Current evidence and next action                                                                                                                                                                                                                                                |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Verified release        | [Main 2650a9a](RELEASE_INTEGRATION.md#published-image-receipt): #45 and #50 released. Exact-main CI, CodeQL analysis, publication, OCI labels and local digest checks verified.                                                                                                 |
-| Security and operations | Maintainer: review [the two lint-chain patches](DEPENDENCY_REMEDIATION.md#post-launch-audit). The old Kit exception expired; use a new frozen installation with the committed patch. Recheck CI, security policy and both published digests after every merge before advancing. |
-| Customer-owned pilot    | Not performed. Customer and operator must agree scope, host ownership and recovery owner; verify trusted HTTPS/renewal, real mail and alerts, tenant isolation, off-host restore and decision persistence before handover. No personally funded infrastructure.                 |
-| Enquiries               | The [public quote page](https://www.clientopsjournal.com/) is live. It is neither the portal nor checkout. Scope, terms and a customer-approved installation window come before payment.                                                                                        |
+| Task                    | Current evidence and next action                                                                                                                                                                                                                                |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Verified release        | [Main e5cb35ac](RELEASE_INTEGRATION.md#published-image-receipt): #56, #25, #26 and #29 shipped. All four digest pairs passed 9/9. Local fresh install, populated upgrade from c066a745 and separate encrypted restore passed.                                   |
+| Security and operations | [Both package audits passed](DEPENDENCY_REMEDIATION.md#post-launch-audit). Keep the Kit exception expired. Maintainer: check new advisories, require applicable CodeQL policy and verify new main digests after each merge.                                     |
+| Customer-owned pilot    | Not performed. Customer and operator must agree scope, host ownership and recovery owner; verify trusted HTTPS/renewal, real mail and alerts, tenant isolation, off-host restore and decision persistence before handover. No personally funded infrastructure. |
+| Enquiries               | The [public quote page](https://www.clientopsjournal.com/) is live. It is neither the portal nor checkout. Scope, terms and a customer-approved installation window come before payment.                                                                        |
 
 ## Historical Checklist: 30 November 2026
 

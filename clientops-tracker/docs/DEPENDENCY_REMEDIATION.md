@@ -2,6 +2,35 @@
 
 ## Post-launch audit
 
+19 December 2026: [published main e5cb35ac](RELEASE_INTEGRATION.md#published-image-receipt)
+includes #56 (semver 7.8.6), #25 (@eslint/js 9.39.5), #26 (tsx 4.23.16)
+and #29 (Express 5.3.0 and types 5.0.6). Each merged revision passed
+`pnpm audit --prod` and `pnpm audit` after a frozen installation with
+pnpm 9.15.4. No exception was renewed. This is a package check at a point
+in time, not an OS scan, an application audit or evidence about a customer host.
+
+The Express migration retains nested query validation, rejects non-scalar
+route IDs and keeps publication without recipients possible without a body.
+OpenAPI now documents that optional body. The SMTP fault fixture pauses
+Mailpit instead of releasing its address during API restart. It still requires
+a persisted delivery failure and successful recovery. The earlier HTTP 502
+during invitation acceptance did not include enough container diagnostics
+to prove its cause. Keep the separate API and proxy diagnostics if it recurs.
+
+### Historical audit: #49
+
+16 December 2026: #51's cross-spawn and minimatch fixes are in main `c066a745`.
+Both production and full audits reported **one moderate advisory**:
+[GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6).
+Next 15.5.29 via sharp 0.35.5 and typescript-estree 8.73.0 both resolve
+semver 7.8.5. The affected operation parses version ranges. No client-controlled
+range was identified on those paths. This is not an exception.
+[PR #56](https://github.com/EdenCirakoglu/Client-Tracker/pull/56) resolves 7.8.6 within both parent ranges
+without an override. Fresh frozen installation and both audits passed on
+the candidate. The published correction is recorded above.
+
+### Historical audit: #50
+
 15 December 2026: production pnpm audit found no known package advisories at
 `2650a9a`. The **full** audit found two development-only advisories. The
 maintenance lockfile resolves both within existing parent ranges, without an

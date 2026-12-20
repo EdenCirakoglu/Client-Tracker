@@ -2,6 +2,112 @@
 
 ## Published image receipt
 
+20 December 2026: use [main e5cb35ac](https://github.com/EdenCirakoglu/Client-Tracker/commit/e5cb35ac996355cc09140ced397b7fe8cad687a9) for the
+[customer-owned installation](PRIVATE_STAGING.md#one-operator-checklist).
+The following three values belong together. Check the full SHA and both
+digests before provisioning. A branch name or a PR check is not a receipt.
+
+```bash
+export RELEASE_SHA=e5cb35ac996355cc09140ced397b7fe8cad687a9
+export VERIFY_API_DIGEST=sha256:26955bf0c0dc900e9ce324008c8c6e55020f5a9c495772764b230d2ffedbdc26
+export VERIFY_WEB_DIGEST=sha256:b5743308dba4abbad7fdd60755f859d1bfa70596105d1c0727215014db96ead9
+# Optional local rehearsal only, from clientops-tracker/ in a clean release checkout.
+# Choose an unused instance, loopback port and private subnet for each run.
+test "$(git rev-parse HEAD)" = "$RELEASE_SHA" || exit 1
+RELEASE_INSTANCE=pilotcheck1 RELEASE_HTTPS_TRANSPORT=container \
+  RELEASE_HTTPS_PORT=18929 RELEASE_SUBNET=10.243.129.0/24 \
+  node scripts/verify-registry-release.mjs "$RELEASE_SHA" "$VERIFY_API_DIGEST" "$VERIFY_WEB_DIGEST"
+```
+
+Each release was pulled by digest without rebuilding either application.
+Both OCI revision labels matched. Checks covered migration, readiness, proxy,
+session cookies, ticket and comment visibility, CSRF, tenant isolation,
+agreement and delivery, worker dispatch to captured SMTP, database outage,
+decision persistence after recreation and logout revocation.
+
+| PR                                                             | Main                                                                                                        | GitHub                                                                                                                                                                                                                                                 | Runtime | verification.json SHA-256                                          |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- | ------------------------------------------------------------------ |
+| [#56](https://github.com/EdenCirakoglu/Client-Tracker/pull/56) | [9a564992](https://github.com/EdenCirakoglu/Client-Tracker/commit/9a564992c08f018d7ed639df631d87a9eb9aed83) | [CI](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/50068922064), [CodeQL](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/50068921666), [Images](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/50072745738) | 9/9     | `ee3ccdf5bb7fb74877cee76c307e7d1bee77d7c31bb5e6cb3eef616818cb54aa` |
+| [#25](https://github.com/EdenCirakoglu/Client-Tracker/pull/25) | [370dc3af](https://github.com/EdenCirakoglu/Client-Tracker/commit/370dc3af8a48cf080806a56305e00ce63272e821) | [CI](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/50316853947), [CodeQL](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/50316851528), [Images](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/50319784193) | 9/9     | `caef97cd71bff469c3b21ee3297f1963331412dc2f308cf3cc22bd9282822669` |
+| [#26](https://github.com/EdenCirakoglu/Client-Tracker/pull/26) | [e2918ccc](https://github.com/EdenCirakoglu/Client-Tracker/commit/e2918ccc98fa4716bc2258b9946225c6272ca29f) | [CI](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/50495917882), [CodeQL](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/50495916744), [Images](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/50497555728) | 9/9     | `70f28ddfd6497f62656a77db5c267f28f0a1ed8b79e9c474772875ca33aad31b` |
+| [#29](https://github.com/EdenCirakoglu/Client-Tracker/pull/29) | [e5cb35ac](https://github.com/EdenCirakoglu/Client-Tracker/commit/e5cb35ac996355cc09140ced397b7fe8cad687a9) | [CI](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/50502371937), [CodeQL](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/50502370990), [Images](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/50504195084) | 9/9     | `20ff6aed048f20aec4fd66640440fde6685c106f25a8aae97782bde6bb9a189f` |
+
+### Local installation and recovery
+
+On this exact revision, CI passed 219 API tests and 65 verification helpers.
+The published pair passed 45 browser scenarios in four isolated groups
+(18, 14, 3, 10), with no skips, unexpected results or flakes. Checks included
+invitation and recovery, bodyless summary publication in the API suite,
+exact-revision decisions, separate acceptance and change requests, desktop
+and mobile routes, keyboard, axe and native Chrome 200% zoom across roles.
+
+| Exercise                                                  | Measured result on fictional data                                                                                                              |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Empty installation                                        | 32.067 s for install apply to readiness. The host, operator, database service and TLS were already prepared.                                   |
+| Populated upgrade from [c066a745](#historical-receipt-49) | 62.810 s for update. All 12 table fingerprints and the accepted delivery export matched.                                                       |
+| Encrypted Restic backup and separate restore              | 4.693 s snapshot, 33.078 s restore to readiness. All 12 fingerprints and the accepted export matched. Old sessions and links were invalidated. |
+
+The operator was built separately from the matching source. The read-only
+backup job, restricted roles, failed migration and startup recovery, SMTP
+and database recovery, and private-CA renewal hook with Nginx reload passed.
+Keep writers stopped after a failed deployment until the phase is reviewed.
+Use [compatible recovery](OPERATOR_CONTROLS.md#restore-and-rollback), not
+an arbitrary downgrade. The backup covers writes through snapshot start only.
+
+Local times are not total installation effort or recovery commitments.
+Trusted public TLS, real mail and alert receipt, off-host recovery and human
+accessibility acceptance require [agency verification](INSTALLATION_GUIDE.md).
+
+## Historical receipt: #49
+
+The following measurements and semver finding belong to the previous release.
+Do not install from these historical pins.
+
+16 December 2026: [main c066a745](https://github.com/EdenCirakoglu/Client-Tracker/commit/c066a745747d269f4403ec11575dc4847eebc3ae) includes #51, #47, #27, #46 and #49.
+[CI](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/49597390826),
+[CodeQL analysis](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/49597390758)
+and [API and web publication](https://github.com/EdenCirakoglu/Client-Tracker/actions/runs/49600871113) passed.
+The [semver finding](DEPENDENCY_REMEDIATION.md#historical-audit-49) was corrected in #56.
+
+```bash
+# From clientops-tracker/ at the exact release, with Node 24, Git and Docker.
+export VERIFY_RELEASE_SHA=c066a745747d269f4403ec11575dc4847eebc3ae
+export VERIFY_API_DIGEST=sha256:10b602e8d61779731b7cd8b1e0f8ab1a6813ab37423838d379a2ec834db5f145
+export VERIFY_WEB_DIGEST=sha256:588235d18677a406ba2239339a25440dc1fd6955d005e3a0f3a28d693c150bef
+test "$(git rev-parse HEAD)" = "$VERIFY_RELEASE_SHA" || exit 1
+# Choose an unused instance, local port and private subnet on each run.
+RELEASE_INSTANCE=cycle16r49 RELEASE_HTTPS_PORT=18655 RELEASE_SUBNET=10.241.215.0/24 \
+  RELEASE_HTTPS_TRANSPORT=container node scripts/verify-registry-release.mjs \
+  "$VERIFY_RELEASE_SHA" "$VERIFY_API_DIGEST" "$VERIFY_WEB_DIGEST"
+```
+
+Both published digests were pulled without rebuilding the applications. Both
+OCI revisions matched. All nine checks passed, including idempotent migrations,
+HTTPS using a fixture CA, cookies, organisation isolation, exact-revision
+decisions, local SMTP, outage recovery, recreation and revocation. Local
+`verification.json` SHA-256: `5548a82c440bbdcd6f5072e3fee7210a151efe127086974fe3706555e7668481`.
+
+| Separate local exercise with fictional records                                                                                  | Measured interval and result                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Empty installation                                                                                                              | 25.260 s from deployment apply to readiness, with host, TLS, database service and operator image already prepared                                |
+| Populated [#46 release](https://github.com/EdenCirakoglu/Client-Tracker/commit/2fe5b5692ee9a2038eefadc4b2a27d4a14313e28) to #49 | 55.803 s for update. All 12 business table fingerprints and the accepted delivery export matched.                                                |
+| Encrypted local snapshot and separate restore                                                                                   | 4.135 s snapshot, 26.497 s restore to readiness. All 12 fingerprints and the accepted delivery matched. Old sessions and links were invalidated. |
+
+The same digest pair passed 45 local browser scenarios in four isolated groups
+(18, 14, 3, 10) with no skipped, unexpected or flaky results. Native 200% zoom,
+keyboard and axe checks passed. Human screen-reader testing is still pending.
+
+The separate operator image was built locally. Restic readback on a read-only
+root, database and SMTP recovery, failed migration and failed startup recovery
+passed locally. These intervals are neither total installation effort nor
+off-host recovery commitments. Verify the [agency's own environment](PRIVATE_STAGING.md)
+and hand recovery to its named operator before acceptance.
+
+## Historical receipt: #50 only
+
+The following pins and measurements belong to the earlier build. Do not use
+them as the current installation defaults.
+
 15 December 2026: released main `2650a9a21e9b6d5d15e6425cc5a27b90a8ee615c` (#50).
 #45 shipped the registry verifier and staging preflight. #50 changed only the root
 README but produced new images. Use this pair together, not the earlier #44 pair.
