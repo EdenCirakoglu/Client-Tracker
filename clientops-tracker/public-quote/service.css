@@ -101,48 +101,167 @@ a {
 .intro .action {
   margin: 0;
 }
-.intro { padding-block: 2rem 1.5rem; }
-.aside, .delivery-shot figcaption { color: var(--muted); font-size: 0.94rem; }
-.aside a { white-space: normal; }
-.delivery-shot { margin: 1.5rem 0 0; }
-.delivery-shot figcaption { margin: 0 0 0.5rem; }
-.delivery-shot a { display: block; }
-.shot-wide, .shot-mobile > span { display: block; position: relative; overflow: hidden; }
-.shot-wide { aspect-ratio: 974 / 218; }
-.delivery-shot img { position: absolute; max-width: none; height: auto; border: none; }
+.intro {
+  padding-block: 2rem 1.5rem;
+}
+.aside,
+.delivery-shot figcaption {
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+.aside a {
+  white-space: normal;
+}
+.delivery-shot {
+  margin: 1.5rem 0 0;
+}
+.delivery-shot figcaption {
+  margin: 0 0 0.5rem;
+}
+.delivery-shot a {
+  display: block;
+}
+.shot-wide,
+.shot-mobile > span {
+  display: block;
+  position: relative;
+  overflow: hidden;
+}
+.shot-wide {
+  aspect-ratio: 974 / 218;
+}
+.delivery-shot img {
+  position: absolute;
+  max-width: none;
+  height: auto;
+  border: none;
+}
 /* Frame the real delivery panel (x264,y140) without resampling the status text into the page. */
-.shot-wide img { width: 130.39%; left: -27.105%; top: -64.22%; }
-.shot-mobile { display: none; }
-fieldset { width: fit-content; max-width: 100%; padding: 0.5rem 1rem; border: 1px solid var(--rule); }
-fieldset label { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; margin-right: 1rem; }
-input[type="radio"] { accent-color: var(--accent); }
-.questions { padding-left: 1.8rem; max-width: 70ch; }
-.questions li { padding: 0.65rem 0 0.65rem 0.35rem; border-bottom: 1px solid var(--rule); }
-.guide-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem 1rem; }
+.shot-wide img {
+  width: 130.39%;
+  left: -27.105%;
+  top: -64.22%;
+}
+.shot-mobile {
+  display: none;
+}
+fieldset {
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--rule);
+}
+fieldset label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  margin-right: 1rem;
+}
+input[type='radio'] {
+  accent-color: var(--accent);
+}
+.questions {
+  padding-left: 1.8rem;
+  max-width: 70ch;
+}
+.questions li {
+  padding: 0.65rem 0 0.65rem 0.35rem;
+  border-bottom: 1px solid var(--rule);
+}
+.guide-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem 1rem;
+}
 @media (max-width: 48rem) {
-  .shot-wide { display: none; }
-  .shot-mobile { display: flex; flex-wrap: wrap; background: #eaf3ee; }
-  .shot-mobile > span { height: 4.85rem; }
-  .shot-ticket { width: 7.5rem; }
-  .shot-decision { width: 12.75rem; }
-  .shot-mobile img { width: 95.25rem; }
-  .shot-ticket img { left: -20.4rem; top: -20.65rem; }
-  .shot-decision img { left: -67.65rem; top: -20.65rem; }
+  .shot-wide {
+    display: none;
+  }
+  .shot-mobile {
+    display: flex;
+    flex-wrap: wrap;
+    background: #eaf3ee;
+  }
+  .shot-mobile > span {
+    height: 4.85rem;
+  }
+  .shot-ticket {
+    width: 7.5rem;
+  }
+  .shot-decision {
+    width: 12.75rem;
+  }
+  .shot-mobile img {
+    width: 95.25rem;
+  }
+  .shot-ticket img {
+    left: -20.4rem;
+    top: -20.65rem;
+  }
+  .shot-decision img {
+    left: -67.65rem;
+    top: -20.65rem;
+  }
 }
 @media print {
-  @page { size: A4; margin: 14mm; }
-  .checklist { background: white; color: black; font: 10pt/1.35 system-ui, sans-serif; }
-  .checklist header, .checklist main, .checklist footer { max-width: none; padding: 0; }
-  .checklist header a, .checklist .skip, .checklist .guide-links { display: none; }
-  .checklist section { padding-block: 8pt; }
-  .checklist h1 { font-size: 24pt; }
-  .checklist h2 { font-size: 18pt; }
-  .checklist .lead { font-size: 11pt; }
-  .checklist .questions, .checklist p, .checklist dd { max-width: none; }
-  .checklist .questions li { padding-block: 4pt; break-inside: avoid; }
-  .checklist dt, .checklist footer, .checklist .eyebrow { color: #35443f; }
-  .checklist dl { display: grid; grid-template-columns: 6rem 1fr; gap: 5pt; }
-  .checklist footer { margin-top: 8pt; }
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  .checklist {
+    background: white;
+    color: black;
+    font:
+      10pt/1.35 system-ui,
+      sans-serif;
+  }
+  .checklist header,
+  .checklist main,
+  .checklist footer {
+    max-width: none;
+    padding: 0;
+  }
+  .checklist header a,
+  .checklist .skip,
+  .checklist .guide-links {
+    display: none;
+  }
+  .checklist section {
+    padding-block: 8pt;
+  }
+  .checklist h1 {
+    font-size: 24pt;
+  }
+  .checklist h2 {
+    font-size: 18pt;
+  }
+  .checklist .lead {
+    font-size: 11pt;
+  }
+  .checklist .questions,
+  .checklist p,
+  .checklist dd {
+    max-width: none;
+  }
+  .checklist .questions li {
+    padding-block: 4pt;
+    break-inside: avoid;
+  }
+  .checklist dt,
+  .checklist footer,
+  .checklist .eyebrow {
+    color: #35443f;
+  }
+  .checklist dl {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    gap: 5pt;
+  }
+  .checklist footer {
+    margin-top: 8pt;
+  }
 }
 .enquiry-actions {
   display: flex;

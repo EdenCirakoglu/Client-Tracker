@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 // Publish only these files, never the portal checkout or its private configuration.
 const directory = fileURLToPath(new URL('./dist/', import.meta.url));
 const files = {
-  '_headers': './_headers',
+  _headers: './_headers',
   'robots.txt': './robots.txt',
   'index.html': './index.html',
   'client-handover-checklist/index.html': './client-handover-checklist/index.html',
@@ -21,7 +21,7 @@ function verifyDirectory(prefix) {
   for (const entry of readdirSync(join(directory, prefix), { withFileTypes: true })) {
     const path = prefix + entry.name;
     if (entry.isFile() && Object.hasOwn(files, path)) continue;
-    if (entry.isDirectory() && Object.keys(files).some(name => name.startsWith(path + '/'))) {
+    if (entry.isDirectory() && Object.keys(files).some((name) => name.startsWith(path + '/'))) {
       verifyDirectory(path + '/');
       continue;
     }
