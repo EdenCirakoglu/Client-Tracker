@@ -132,8 +132,9 @@ try {
         'selfhost',
         'enquiry',
         'installation',
-        'installation',
+        'gmail-installation',
         'copy',
+        'github',
       ],
     );
     assert.equal(
@@ -153,7 +154,9 @@ try {
     await page.getByRole('link', { name: 'Get help with a handover' }).click();
     assert.equal(new URL(page.url()).hash, '#enquiry');
     const mail = page.getByRole('link', { name: 'Email Eden', exact: true });
-    const gmail = page.getByRole('link', { name: 'Open in Gmail' });
+    const gmail = page.getByRole('button', { name: 'Open in Gmail' });
+    const gmailUrl = 'https://mail.google.com/**';
+    await page.route(gmailUrl, (route) => route.fulfill({ status: 204 }));
     const copy = page.getByRole('button', { name: 'Copy email address' });
     const feedback = page.getByRole('status');
     const body =
@@ -164,12 +167,15 @@ try {
       if (compose) await page.keyboard.press('ArrowRight');
       const goal = expected === subject ? 'installation' : 'review';
       assert.equal(await mail.getAttribute('data-truvisits-goal'), goal);
-      assert.equal(await gmail.getAttribute('data-truvisits-goal'), goal);
+      assert.equal(await gmail.getAttribute('data-truvisits-goal'), 'gmail-' + goal);
+      assert.equal(await page.locator('a[href^="https://mail.google.com/"]').count(), 0);
       const contact = new URL(await mail.getAttribute('href'));
       assert.equal(contact.protocol, 'mailto:');
       assert.equal(contact.pathname, address);
       assert.deepEqual(Object.fromEntries(contact.searchParams), { subject: expected, body });
-      compose = new URL(await gmail.getAttribute('href'));
+      const request = page.waitForRequest(gmailUrl);
+      await gmail.click();
+      compose = new URL((await request).url());
       assert.equal(compose.origin + compose.pathname, 'https://mail.google.com/mail/');
       assert.deepEqual(Object.fromEntries(compose.searchParams), {
         view: 'cm',
@@ -178,6 +184,7 @@ try {
         su: expected,
         body,
       });
+      await page.getByRole('radio', { checked: true }).focus();
     }
     assert.equal(await page.locator('#enquiry-address').innerText(), address);
     assert.notEqual(
@@ -226,8 +233,8 @@ try {
     });
     await copy.click();
     assert.equal(await feedback.innerText(), `Select ${address} and copy it manually.`);
-    // Follow the ordinary HTTPS link without signing in to Google or sending mail.
-    await page.route('https://mail.google.com/**', (route) =>
+    // Verify keyboard navigation without signing in to Google or sending mail.
+    await page.route(gmailUrl, (route) =>
       route.fulfill({ status: 200, body: 'Compose destination' }),
     );
     await gmail.focus();
@@ -281,6 +288,7 @@ try {
   const staticPage = await noJS.newPage();
   await staticPage.goto(url + '#enquiry');
   assert(await staticPage.getByRole('link', { name: 'Email Eden', exact: true }).isVisible());
+  assert(await staticPage.getByRole('link', { name: 'Open in Gmail', exact: true }).isVisible());
   assert(
     await staticPage.getByRole('link', { name: 'open a review enquiry in Gmail' }).isVisible(),
   );

@@ -3,6 +3,16 @@ const copyButton = document.getElementById('copy-email');
 const address = document.getElementById('enquiry-address').textContent;
 const feedback = document.getElementById('enquiry-feedback');
 const choice = document.getElementById('enquiry-choice');
+const mailLink = document.getElementById('mail-app');
+// TruVisits reports the full href of outbound links. Keep the draft in memory
+// and retain the original HTTPS link as the no-JavaScript fallback.
+const gmailLink = document.getElementById('gmail');
+const gmailButton = document.createElement('button');
+gmailButton.type = 'button';
+gmailButton.id = gmailLink.id;
+gmailButton.textContent = gmailLink.textContent;
+const gmail = new URL('https://mail.google.com/mail/');
+gmailButton.addEventListener('click', () => window.location.assign(gmail.href));
 const composeBody =
   "Hi Eden,\r\n\r\nOur agency:\r\nWhat we'd like help with:\r\nWhen we'd like to start:";
 
@@ -11,13 +21,10 @@ function updateCompose() {
   const subject = review
     ? 'ClientOps Tracker handover review'
     : 'ClientOps Tracker installation quote';
-  const mailLink = document.getElementById('mail-app');
-  const gmailLink = document.getElementById('gmail');
   const goal = review ? 'review' : 'installation';
   mailLink.dataset.truvisitsGoal = goal;
-  gmailLink.dataset.truvisitsGoal = goal;
+  gmailButton.dataset.truvisitsGoal = 'gmail-' + goal;
   mailLink.href = `mailto:${address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(composeBody)}`;
-  const gmail = new URL('https://mail.google.com/mail/');
   gmail.search = new URLSearchParams({
     view: 'cm',
     fs: '1',
@@ -25,7 +32,6 @@ function updateCompose() {
     su: subject,
     body: composeBody,
   });
-  gmailLink.href = gmail.href;
   feedback.textContent = '';
 }
 
@@ -36,6 +42,7 @@ document.querySelector('[data-review]').addEventListener('click', () => {
 });
 window.addEventListener('pageshow', updateCompose);
 updateCompose();
+gmailLink.replaceWith(gmailButton);
 choice.hidden = false;
 
 copyButton.addEventListener('click', async () => {
