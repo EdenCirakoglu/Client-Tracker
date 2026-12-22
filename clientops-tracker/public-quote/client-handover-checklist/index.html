@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src https://truvisits.app/js/script.js; connect-src https://truvisits.app/api/event; base-uri 'none'; form-action 'none'" />
+    <title>Client handover checklist for software agencies | ClientOps Tracker</title>
+    <meta name="description" content="Five questions for a client handover: what was agreed, shipped, tested and decided, and who acts next. A printable checklist with a worked shipment-search example." />
+    <link rel="canonical" href="https://www.clientopsjournal.com/client-handover-checklist/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Client handover checklist: shipped is not signed off" />
+    <meta property="og:description" content="Take five questions into your next handover. Includes a fictional example where the ticket is resolved but the client requests changes." />
+    <meta property="og:url" content="https://www.clientopsjournal.com/client-handover-checklist/" />
+    <meta property="og:image" content="https://www.clientopsjournal.com/delivery-review.png" />
+    <meta property="og:image:width" content="1270" />
+    <meta property="og:image:height" content="760" />
+    <meta property="og:image:alt" content="Fictional shipment search: the ticket is resolved in release 1.5.0-demo, but client acceptance is awaiting confirmation." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/journal-v3.png" />
+    <link rel="stylesheet" href="/service.css" />
+    <script defer data-site="pk_0622e842d02d9f8275bf86d4" src="https://truvisits.app/js/script.js"></script>
+  </head>
+  <body class="checklist">
+    <a class="skip" href="#main">Skip to checklist</a>
+    <header><img src="/journal-v3.png" alt="" width="42" height="42" /><strong>ClientOps Tracker</strong><a href="/">Back to overview</a></header>
+    <main id="main">
+      <section aria-labelledby="title">
+        <p class="eyebrow">Field guide / agency handovers</p>
+        <h1 id="title">Client handover checklist</h1>
+        <p class="lead">A closed ticket tells you the team's work status. Use these five questions with the client to record their decision.</p>
+        <ol class="questions">
+          <li><strong>What did we agree?</strong> Name the request, scope revision, exclusions and acceptance criteria. Link the version the reviewer actually approved.</li>
+          <li><strong>What shipped?</strong> Record the release, where to test it and the delivery notes. Keep ticket status separate from client acceptance.</li>
+          <li><strong>What did the client test?</strong> Note the reviewer, date, cases tried and observed results. Record any case they could not test.</li>
+          <li><strong>What was their decision?</strong> Record acceptance or the specific changes requested, against that delivery. If nobody has decided, write &ldquo;Awaiting confirmation&rdquo;.</li>
+          <li><strong>Who owns the next step?</strong> Name the person responsible, their next action and any date both sides agreed. If there is no agreed date, say so.</li>
+        </ol>
+      </section>
+      <section aria-labelledby="example">
+        <p class="eyebrow">Worked example / fictional data</p>
+        <h2 id="example">One search, two references.</h2>
+        <dl>
+          <dt>Agreed</dt><dd>Northstar approved revision 2: find active and archived shipments by customer reference.</dd>
+          <dt>Shipped</dt><dd>Release 1.5.0-demo shipped search. The team marked the ticket Resolved and asked the client to check it.</dd>
+          <dt>Tested</dt><dd>The client found archived NS-0921. Active NS-1042 still returned no result.</dd>
+          <dt>Decision</dt><dd>Changes requested. The release stays on record; it was not accepted.</dd>
+          <dt>Next owner</dt><dd>The agency developer checks the active-reference case. After the fix, the designated client reviewer retests both references. No target date was agreed.</dd>
+        </dl>
+        <p class="guide-links"><a class="action" data-truvisits-goal="walkthrough" href="https://proud-credit-1b94.eden-cirakoglu.workers.dev/">Try the fictional walkthrough</a> <a data-truvisits-goal="enquiry" href="/#enquiry">Get help with a handover</a></p>
+      </section>
+    </main>
+    <footer>clientopsjournal.com/client-handover-checklist/ &middot; ClientOps Tracker</footer>
+  </body>
+</html>

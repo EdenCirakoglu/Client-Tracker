@@ -1,0 +1,5 @@
+# The custom domain is the public search result, not Pages deployment aliases.
+https://clientops-journal-quote.pages.dev/*
+  X-Robots-Tag: noindex, nofollow
+https://:version.clientops-journal-quote.pages.dev/*
+  X-Robots-Tag: noindex, nofollow
