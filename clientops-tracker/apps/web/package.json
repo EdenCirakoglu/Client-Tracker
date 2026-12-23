@@ -24,7 +24,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.10.7",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.5.0",
     "postcss": "^8.5.23",
